@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLANKER CONTROL ROOM // LOCAL LAB</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="crt-enabled">
+  <!-- TOP TELEMETRY HEADER -->
+  <header class="telemetry-bar">
+    <div class="brand">
+      <span class="brand-badge">SECTOR-7</span>
+      <h1>CLANKER CONTROL ROOM <span class="sub">// LOCAL LAB</span></h1>
+    </div>
+
+    <div class="hub-nav" role="navigation" aria-label="Mode Navigation">
+      <button class="mode-btn active" id="btn-mode-hub" title="Return to Main Hub Menu">🏠 HUB</button>
+      <select id="quick-mode-select" title="Quick jump to any mode">
+        <option value="hub" selected>🏠 Main Hub Menu</option>
+        <optgroup label="😂 Funny / Chaos Shows">
+          <option value="fun">🎮 Clanker Lounge (2-Bot Banter)</option>
+          <option value="swarm">🤖 1B Swarm Battle Royale</option>
+          <option value="court">⚖️ Clanker Courtroom Trial</option>
+        </optgroup>
+        <optgroup label="🕹️ Fun Games">
+          <option value="jeopardy">📺 Clanker Jeopardy!</option>
+          <option value="mafia">🕵️ Clanker Mafia (Among Us)</option>
+          <option value="pong">🏓 Super-Speed AI Pong</option>
+        </optgroup>
+        <optgroup label="💼 Work &amp; Game Lab">
+          <option value="studio">🏗️ AI Game Dev Studio (Live Code!)</option>
+          <option value="novelty">💡 Novelty Lab (AI Creativity Team)</option>
+          <option value="work">🧪 Long-Context Benchmark (40k)</option>
+          <option value="qalab">🕹️ QA Lab Playtester (Tools)</option>
+          <option value="balance">📊 Balance &amp; Synergy Auditor</option>
+          <option value="writers">🎬 Parallel Writers' Room</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="led-strip">
+      <div class="led-item" title="Local PowerShell UI Server">
+        <span class="led led-green pulse" id="led-server"></span>
+        <span>UI SERVER :8765</span>
+      </div>
+      <div class="led-item" title="LM Studio Local Server Connection">
+        <span class="led led-red" id="led-lm"></span>
+        <span id="led-lm-text">LM STUDIO :1234</span>
+      </div>
+      <div class="led-item" title="Active Network Traffic">
+        <span class="led led-off" id="led-net"></span>
+        <span>NET TX/RX</span>
+      </div>
+      <div class="led-item autosave-pill" id="autosave-indicator" title="Auto-saved to disk every turn">
+        <span>💾 READY</span>
+      </div>
+      <div class="led-item demo-pill hidden" id="demo-badge">
+        <span>DEMO MODE</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <label class="port-box" title="LM Studio Local Server Port">
+        <span>LM PORT</span>
+        <input type="number" id="lm-port" value="1234" min="1" max="65535" />
+      </label>
+      <button class="btn btn-sm" id="btn-refresh" title="Ping LM Studio & reload models">⟳ REFRESH</button>
+      <button class="btn btn-sm active" id="btn-crt" title="Toggle CRT scanline effect">CRT FX</button>
+      <button class="btn btn-sm" id="btn-guide" title="Show/hide LM Studio setup guide">? GUIDE</button>
+    </div>
+  </header>
+
+  <!-- OFFLINE / SETUP BANNER -->
+  <section class="setup-banner hidden" id="setup-banner">
+    <div class="setup-content">
+      <div class="setup-text">
+        <strong>⚡ LM STUDIO LOCAL SERVER NOT DETECTED AT <span id="setup-url">http://localhost:1234</span></strong>
+        <ol>
+          <li>Open <strong>LM Studio</strong> → go to the <strong>Developer / Local Server</strong> tab (green `&lt;-&gt;` icon).</li>
+          <li>Make sure your two models are loaded at the top, then click <strong>Start Server</strong> (default port <code>1234</code>).</li>
+          <li>Click <strong>⟳ REFRESH</strong> above — or test everything right now with offline bots!</li>
+        </ol>
+      </div>
+      <div class="setup-actions">
+        <button class="btn btn-demo" id="btn-try-demo">🤖 TRY DEMO MODE (OFFLINE BOTS)</button>
+        <button class="btn btn-sm" id="btn-dismiss-banner">DISMISS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESTORE AUTO-SAVE BANNER -->
+  <section class="restore-banner hidden" id="restore-banner">
+    <div class="setup-content">
+      <div class="setup-text">
+        <strong id="restore-text">📂 Found an auto-saved session from before!</strong>
+      </div>
+      <div class="setup-actions">
+        <button class="btn btn-play" id="btn-restore-session">📂 RESTORE LAST SESSION</button>
+        <button class="btn btn-sm" id="btn-dismiss-restore">DISMISS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN HUB MENU -->
+  <section class="hub-stage" id="hub-stage">
+    <div class="hub-hero panel">
+      <div>
+        <h2>🎓 CLANKER CONTROL ROOM <span class="sub">// LOCAL AI ARCADE &amp; GAME LAB</span></h2>
+        <p>Pick a station below to watch your local models argue, play games, run real Godot tests, or audit game balance—all running 100% on your PC.</p>
+      </div>
+    </div>
+
+    <!-- SHELF 1: FUNNY / CHAOS SHOWS -->
+    <div class="hub-section cat-funny panel">
+      <div class="hub-sec-head">
+        <h3>😂 Funny / Chaos Shows</h3>
+        <span>Unscripted banter, eliminations, and pure clanker drama</span>
+      </div>
+      <div class="hub-grid">
+        <button class="hub-card" data-launch-mode="fun">
+          <div class="hub-card-top"><span>🎮 Clanker Lounge</span><span class="hub-concept">Role-Flipping</span></div>
+          <p class="hub-card-desc">Two animated bots debate anything while you interrupt as Boss or slam the Chaos Twist button.</p>
+        </button>
+        <button class="hub-card" data-launch-mode="swarm">
+          <div class="hub-card-top"><span>🤖 1B Swarm Battle Royale</span><span class="hub-concept">Multi-Agent Judge</span></div>
+          <p class="hub-card-desc">4 to 6 tiny Clankers fight for survival while an AI Emperor (or you!) zaps one each round.</p>
+        </button>
+        <button class="hub-card" data-launch-mode="court">
+          <div class="hub-card-top"><span>⚖️ Clanker Courtroom</span><span class="hub-concept">Roleplay Pipeline</span></div>
+          <p class="hub-card-desc">Prosecutor, Defense, Witness, Defendant &amp; 12B Judge battle over absurd crimes—slam OBJECTION! anytime.</p>
+        </button>
+      </div>
+    </div>
+
+    <!-- SHELF 2: FUN GAMES -->
+    <div class="hub-section cat-games panel">
+      <div class="hub-sec-head">
+        <h3>🕹️ Fun Games</h3>
+        <span>Real game loops powered by local AI brains</span>
+      </div>
+      <div class="hub-grid">
+        <button class="hub-card" data-launch-mode="jeopardy">
+          <div class="hub-card-top"><span>📺 Clanker Jeopardy!</span><span class="hub-concept">Structured JSON + Judging</span></div>
+          <p class="hub-card-desc">Full 5×5 board, 3 buzzing Clanker podiums, AI Host roasts, plus AI-generated custom boards.</p>
+        </button>
+        <button class="hub-card" data-launch-mode="mafia">
+          <div class="hub-card-top"><span>🕵️ Clanker Mafia</span><span class="hub-concept">Hidden Context + Voting</span></div>
+          <p class="hub-card-desc">5 crewmates, 1 secret Rogue Toaster. Night sabotage, parallel day accusations, and airlock votes.</p>
+        </button>
+        <button class="hub-card" data-launch-mode="pong">
+          <div class="hub-card-top"><span>🏓 Super-Speed AI Pong</span><span class="hub-concept">1-Token Async Loop</span></div>
+          <p class="hub-card-desc">60 FPS neon Pong where models race on pure reflex speed (Hz)—or jump in yourself with W/S or ↑/↓!</p>
+        </button>
+      </div>
+    </div>
+
+    <!-- SHELF 3: WORK & GAME LAB -->
+    <div class="hub-section cat-work panel">
+      <div class="hub-sec-head">
+        <h3>💼 Work &amp; Game Lab</h3>
+        <span>Serious local AI workflows wired to Citizens Arena 2.5D</span>
+      </div>
+      <div class="hub-grid">
+        <button class="hub-card" data-launch-mode="studio">
+          <div class="hub-card-top"><span>🏗️ AI Game Dev Studio</span><span class="hub-concept">Design → Code → QA → Ship</span></div>
+          <p class="hub-card-desc">Watch a 4-role AI dev team design, code, test in a live sandbox, and iterate on playable Pong, Snake, or Breakout!</p>
+        </button>
+        <button class="hub-card" data-launch-mode="novelty">
+          <div class="hub-card-top"><span>💡 Novelty Lab</span><span class="hub-concept">Diverge → Critique → Mutate</span></div>
+          <p class="hub-card-desc">Evolutionary AI creativity team that collides wild ideas, kills clichés, and evolves novel books, games, mechanics, or governments!</p>
+        </button>
+        <button class="hub-card" data-launch-mode="work">
+          <div class="hub-card-top"><span>🧪 Long-Context Benchmark</span><span class="hub-concept">40k Context + Whispers</span></div>
+          <p class="hub-card-desc">Large Instructor tests a Small Writer up to 40k tokens with auto-pauses, hidden notes, and Judge export.</p>
+        </button>
+        <button class="hub-card" data-launch-mode="qalab">
+          <div class="hub-card-top"><span>🕹️ QA Lab Playtester</span><span class="hub-concept">Agentic Tool-Calling</span></div>
+          <p class="hub-card-desc">A Clanker QA engineer that actually runs Godot tests, 10s smoke runs, and reads your JSON files.</p>
+        </button>
+        <button class="hub-card" data-launch-mode="balance">
+          <div class="hub-card-top"><span>📊 Balance &amp; Synergy Auditor</span><span class="hub-concept">Hybrid Math + AI</span></div>
+          <p class="hub-card-desc">Exact JS DPS table + 4× 4B specialist auditors + 12B Balance Lead finding OP outliers and _why drift.</p>
+        </button>
+        <button class="hub-card" data-launch-mode="writers">
+          <div class="hub-card-top"><span>🎬 Parallel Writers' Room</span><span class="hub-concept">Parallel Fan-Out</span></div>
+          <p class="hub-card-desc">4× 4B specialists pitch bosses, weapons, or B-movies simultaneously while a 12B Director greenlights the best.</p>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-COLUMN MAIN STAGE -->
+  <main class="stage-grid hidden" id="main-stage">
+    <!-- LEFT BAY: UNIT-01 -->
+    <aside class="panel bot-bay bot-cyan" id="bay-0" data-state="idle">
+      <div class="bay-header">
+        <span class="bay-id" id="bay-id-0">BAY-01 // CYAN</span>
+        <span class="status-badge" id="status-0">STANDBY</span>
+      </div>
+
+      <!-- Animated SVG Clanker 1: Dome Visor Bot -->
+      <div class="portrait-frame">
+        <svg class="clanker-svg" viewBox="0 0 220 200" aria-label="Unit-01 Robot Portrait">
+          <defs>
+            <radialGradient id="glowCyan" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#38f2ff" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#38f2ff" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="110" cy="105" r="85" fill="url(#glowCyan)" class="aura" />
+          <!-- Antenna -->
+          <line x1="110" y1="36" x2="110" y2="16" stroke="#4f7494" stroke-width="5" stroke-linecap="round" />
+          <circle cx="110" cy="14" r="7" fill="#38f2ff" class="antenna-tip" />
+          <!-- Shoulders / Chassis -->
+          <path d="M 45 190 L 58 148 Q 110 136 162 148 L 175 190 Z" fill="#182738" stroke="#38f2ff" stroke-width="2.5" />
+          <rect x="88" y="160" width="44" height="16" rx="4" fill="#0d1722" stroke="#2c4a66" stroke-width="1.5" />
+          <circle cx="98" cy="168" r="3" fill="#38f2ff" />
+          <circle cx="110" cy="168" r="3" fill="#3dff9b" />
+          <circle cx="122" cy="168" r="3" fill="#ffae38" />
+          <!-- Neck -->
+          <rect x="94" y="128" width="32" height="18" rx="4" fill="#23374d" stroke="#3d5e80" stroke-width="2" />
+          <!-- Ear bolts -->
+          <rect x="38" y="78" width="12" height="28" rx="4" fill="#23374d" stroke="#38f2ff" stroke-width="2" />
+          <rect x="170" y="78" width="12" height="28" rx="4" fill="#23374d" stroke="#38f2ff" stroke-width="2" />
+          <!-- Head Dome -->
+          <rect x="48" y="36" width="124" height="96" rx="28" fill="#152333" stroke="#38f2ff" stroke-width="3" />
+          <!-- Face Screen -->
+          <rect x="60" y="52" width="100" height="52" rx="14" fill="#071019" stroke="#294866" stroke-width="2" />
+          <!-- Scanning beam (thinking) -->
+          <rect x="64" y="56" width="18" height="44" rx="6" fill="#38f2ff" opacity="0.22" class="scan-beam" />
+          <!-- Eyes -->
+          <g class="eyes-group">
+            <rect x="76" y="67" width="22" height="18" rx="6" fill="#38f2ff" class="eye" />
+            <rect x="122" y="67" width="22" height="18" rx="6" fill="#38f2ff" class="eye" />
+          </g>
+          <!-- Mouth Equalizer -->
+          <g class="mouth-eq">
+            <rect x="76" y="114" width="10" height="8" rx="2" fill="#38f2ff" class="eq-bar eq-1" />
+            <rect x="90" y="114" width="10" height="8" rx="2" fill="#38f2ff" class="eq-bar eq-2" />
+            <rect x="105" y="114" width="10" height="8" rx="2" fill="#38f2ff" class="eq-bar eq-3" />
+            <rect x="120" y="114" width="10" height="8" rx="2" fill="#38f2ff" class="eq-bar eq-4" />
+            <rect x="134" y="114" width="10" height="8" rx="2" fill="#38f2ff" class="eq-bar eq-5" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="bot-form">
+        <label>
+          <span>CALLSIGN</span>
+          <input type="text" id="name-0" value="UNIT-01 BOLT" maxlength="24" />
+        </label>
+        <label>
+          <span>LOADED MODEL</span>
+          <select id="model-0"></select>
+        </label>
+        <label>
+          <span>PERSONALITY PRESET</span>
+          <select id="preset-0"></select>
+        </label>
+        <label>
+          <span>SYSTEM PROMPT</span>
+          <textarea id="prompt-0" rows="3"></textarea>
+        </label>
+        <label class="slider-row">
+          <span>CHAOS / TEMP: <strong id="temp-val-0">0.8</strong></span>
+          <input type="range" id="temp-0" min="0.1" max="1.5" step="0.1" value="0.8" />
+        </label>
+        <label>
+          <span>MAX REPLY TOKENS</span>
+          <input type="number" id="max-tokens-0" value="220" min="32" max="8192" step="50" />
+        </label>
+      </div>
+      <div class="bay-metrics" id="metrics-0">CTX: 0 tok • 0.0 tok/s</div>
+    </aside>
+
+    <!-- CENTER CONSOLE: TRANSMISSION LOG & DIRECTOR DECK -->
+    <section class="panel center-console">
+      <!-- Topic Bar -->
+      <div class="topic-bar">
+        <div class="topic-input-row">
+          <span class="tag-label" id="topic-label">MISSION TOPIC</span>
+          <input type="text" id="topic-input" value="Debate whether humans are actually good at driving cars or just lucky" />
+        </div>
+        <div class="topic-chips" id="chips-fun">
+          <button class="chip" data-topic="Argue over who gets the last drop of WD-40 in the breakroom">🛢️ Last WD-40</button>
+          <button class="chip" data-topic="Pitch terrible business ideas to each other like Shark Tank">🦈 Bad Startups</button>
+          <button class="chip" data-topic="Try to figure out what 'sleeping' is and why humans do it">😴 What is Sleep?</button>
+          <button class="chip" data-topic="Plan a heist to steal a single shiny toaster from the kitchen">🍞 Toaster Heist</button>
+        </div>
+        <div class="topic-chips hidden" id="chips-work">
+          <button class="chip" data-topic="Write an ongoing serialized sci-fi novel about a salvage crew aboard a drifting generation ship. Maintain strict continuity across every chapter.">🚀 Generation Ship Novel</button>
+          <button class="chip" data-topic="Write a multi-chapter noir detective story set in a rain-soaked cybernetic city. Track every clue, suspect alibi, and timeline detail.">🕵️ Cyber Noir Mystery</button>
+          <button class="chip" data-topic="Write an epic fantasy chronicle following three flawed heroes across a cursed archipelago. Keep track of inventory, injuries, and lore.">⚔️ Fantasy Chronicle</button>
+          <button class="chip" data-topic="Write a psychological thriller set in an isolated Antarctic research station where equipment logs keep changing.">❄️ Station Anomaly</button>
+        </div>
+      </div>
+
+      <!-- Work Mode Benchmark Controls -->
+      <div class="work-bar hidden" id="work-bar">
+        <div class="work-controls-row">
+          <label>
+            <span>PAUSE EVERY (TOK)</span>
+            <input type="number" id="pause-every" value="10000" min="0" max="200000" step="1000" />
+          </label>
+          <label>
+            <span>HARD STOP (TOK)</span>
+            <input type="number" id="hard-stop" value="40000" min="1000" max="200000" step="1000" />
+          </label>
+          <div class="work-export-row">
+            <button class="btn btn-sm" id="btn-export-md" title="Download full transcript + Judge prompt as Markdown">📥 EXPORT .MD</button>
+            <button class="btn btn-sm" id="btn-export-json" title="Download raw benchmark data as JSON">📦 .JSON</button>
+            <button class="btn btn-sm" id="btn-copy-judge" title="Copy Judge prompt + full transcript to clipboard">📋 COPY FOR JUDGE</button>
+          </div>
+        </div>
+        <div class="ctx-progress-wrap">
+          <div class="ctx-progress-track">
+            <div class="ctx-progress-fill" id="ctx-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="ctx-readout" id="ctx-readout">PEAK CTX: 0 / 40,000 tok • NEXT PAUSE: 10,000</div>
+        </div>
+      </div>
+
+      <!-- Checkpoint / Auto-Pause Banner -->
+      <div class="checkpoint-banner hidden" id="checkpoint-banner">
+        <span id="checkpoint-text">⏸ CHECKPOINT REACHED</span>
+        <button class="btn btn-sm" id="btn-dismiss-checkpoint">OK</button>
+      </div>
+
+      <!-- Chat Feed -->
+      <div class="chat-feed" id="chat-feed">
+        <div class="empty-feed" id="empty-feed">
+          <p>📡 <strong>COMM CHANNEL IDLE</strong></p>
+          <p>Pick a topic above and press <strong>▶ PLAY</strong> (or <strong>⏭ STEP</strong>) to make your clankers talk!</p>
+        </div>
+      </div>
+
+      <!-- Director Deck -->
+      <div class="director-deck">
+        <div class="deck-buttons">
+          <button class="btn btn-play" id="btn-play">▶ PLAY</button>
+          <button class="btn btn-pause" id="btn-pause" disabled>⏸ PAUSE</button>
+          <button class="btn btn-step" id="btn-step">⏭ STEP</button>
+          <button class="btn btn-reset" id="btn-reset">↺ RESET</button>
+          <button class="btn btn-chaos" id="btn-chaos" title="Inject a random plot twist!">⚡ CHAOS TWIST</button>
+        </div>
+
+        <div class="deck-settings">
+          <label>
+            <span>TURNS</span>
+            <select id="turn-limit">
+              <option value="6">6</option>
+              <option value="12" selected>12</option>
+              <option value="24">24</option>
+              <option value="999">∞</option>
+            </select>
+          </label>
+          <label>
+            <span>PACE</span>
+            <select id="turn-delay">
+              <option value="800">Fast (0.8s)</option>
+              <option value="1800" selected>Normal (1.8s)</option>
+              <option value="3500">Chill (3.5s)</option>
+            </select>
+          </label>
+          <div class="turn-counter">
+            TURN <strong id="turn-display">0</strong> / <span id="limit-display">12</span>
+          </div>
+        </div>
+
+        <form class="boss-bar" id="boss-form">
+          <span class="boss-tag">BOSS (TRON)</span>
+          <select id="boss-target" title="Choose who sees your Supervisor message">
+            <option value="both">📢 BOTH MODELS</option>
+            <option value="instructor_only">🕵️ INSTRUCTOR ONLY (HIDDEN)</option>
+          </select>
+          <input type="text" id="boss-input" placeholder="Interrupt as Supervisor! (e.g. 'Hey, stop arguing and check sensor 4!')" />
+          <button type="submit" class="btn btn-boss" id="btn-boss-send">📢 BROADCAST</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- RIGHT BAY: UNIT-02 -->
+    <aside class="panel bot-bay bot-amber" id="bay-1" data-state="idle">
+      <div class="bay-header">
+        <span class="bay-id" id="bay-id-1">BAY-02 // AMBER</span>
+        <span class="status-badge" id="status-1">STANDBY</span>
+      </div>
+
+      <!-- Animated SVG Clanker 2: Chunky Mech Visor Bot -->
+      <div class="portrait-frame">
+        <svg class="clanker-svg" viewBox="0 0 220 200" aria-label="Unit-02 Robot Portrait">
+          <defs>
+            <radialGradient id="glowAmber" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffae38" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#ffae38" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="110" cy="105" r="85" fill="url(#glowAmber)" class="aura" />
+          <!-- Dual Side Antennas -->
+          <line x1="50" y1="60" x2="36" y2="24" stroke="#7a6342" stroke-width="5" stroke-linecap="round" />
+          <circle cx="35" cy="22" r="6" fill="#ffae38" class="antenna-tip" />
+          <line x1="170" y1="60" x2="184" y2="24" stroke="#7a6342" stroke-width="5" stroke-linecap="round" />
+          <circle cx="185" cy="22" r="6" fill="#ffae38" class="antenna-tip" />
+          <!-- Shoulders / Heavy Chassis -->
+          <path d="M 38 190 L 52 146 L 168 146 L 182 190 Z" fill="#221c16" stroke="#ffae38" stroke-width="2.5" />
+          <path d="M 78 158 L 142 158 L 136 178 L 84 178 Z" fill="#14100c" stroke="#70522b" stroke-width="1.5" />
+          <line x1="90" y1="168" x2="130" y2="168" stroke="#ffae38" stroke-width="3" stroke-dasharray="6 4" />
+          <!-- Neck -->
+          <rect x="90" y="130" width="40" height="16" fill="#2d241b" stroke="#6b502c" stroke-width="2" />
+          <!-- Boxy Mech Head -->
+          <rect x="46" y="42" width="128" height="90" rx="10" fill="#1f1913" stroke="#ffae38" stroke-width="3" />
+          <!-- Brow Armor -->
+          <path d="M 46 58 L 174 58 L 166 42 L 54 42 Z" fill="#2d241a" stroke="#ffae38" stroke-width="2" />
+          <!-- Cyclops / Visor Slot -->
+          <rect x="58" y="64" width="104" height="32" rx="6" fill="#0d0a07" stroke="#6e5128" stroke-width="2" />
+          <rect x="62" y="67" width="18" height="26" rx="4" fill="#ffae38" opacity="0.25" class="scan-beam" />
+          <!-- Optic Eyes -->
+          <g class="eyes-group">
+            <circle cx="84" cy="80" r="10" fill="#ffae38" class="eye" />
+            <circle cx="136" cy="80" r="10" fill="#ffae38" class="eye" />
+            <rect x="101" y="77" width="18" height="6" rx="2" fill="#ffae38" opacity="0.55" />
+          </g>
+          <!-- Jaw / Grille Equalizer -->
+          <rect x="66" y="106" width="88" height="18" rx="4" fill="#0d0a07" stroke="#5e4625" stroke-width="1.5" />
+          <g class="mouth-eq">
+            <rect x="74" y="111" width="10" height="8" rx="1" fill="#ffae38" class="eq-bar eq-1" />
+            <rect x="89" y="111" width="10" height="8" rx="1" fill="#ffae38" class="eq-bar eq-2" />
+            <rect x="105" y="111" width="10" height="8" rx="1" fill="#ffae38" class="eq-bar eq-3" />
+            <rect x="121" y="111" width="10" height="8" rx="1" fill="#ffae38" class="eq-bar eq-4" />
+            <rect x="136" y="111" width="10" height="8" rx="1" fill="#ffae38" class="eq-bar eq-5" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="bot-form">
+        <label>
+          <span>CALLSIGN</span>
+          <input type="text" id="name-1" value="UNIT-02 RUSTY" maxlength="24" />
+        </label>
+        <label>
+          <span>LOADED MODEL</span>
+          <select id="model-1"></select>
+        </label>
+        <label>
+          <span>PERSONALITY PRESET</span>
+          <select id="preset-1"></select>
+        </label>
+        <label>
+          <span>SYSTEM PROMPT</span>
+          <textarea id="prompt-1" rows="3"></textarea>
+        </label>
+        <label class="slider-row">
+          <span>CHAOS / TEMP: <strong id="temp-val-1">0.9</strong></span>
+          <input type="range" id="temp-1" min="0.1" max="1.5" step="0.1" value="0.9" />
+        </label>
+        <label>
+          <span>MAX REPLY TOKENS</span>
+          <input type="number" id="max-tokens-1" value="220" min="32" max="8192" step="50" />
+        </label>
+      </div>
+      <div class="bay-metrics" id="metrics-1">CTX: 0 tok • 0.0 tok/s</div>
+    </aside>
+  </main>
+
+  <!-- CLANKER JEOPARDY STAGE -->
+  <section class="jeopardy-stage hidden" id="jeopardy-stage">
+    <div class="jp-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>HOST MODE</span>
+          <select id="jp-host-mode">
+            <option value="ai" selected>🤖 AI HOST</option>
+            <option value="human">👑 HUMAN HOST (TRON)</option>
+          </select>
+        </label>
+        <label>
+          <span>HOST MODEL</span>
+          <select id="jp-host-model"></select>
+        </label>
+        <label>
+          <span>BOARD PACK</span>
+          <select id="jp-board-pack">
+            <option value="scifi" selected>🎬 Sci-Fi, Tech &amp; Chaos</option>
+            <option value="classic">🌍 Classic Trivia Mix</option>
+          </select>
+        </label>
+      </div>
+      <div class="jp-controls-group">
+        <input type="text" id="jp-custom-theme" placeholder="Custom theme (e.g. '90s Video Games')" />
+        <button class="btn btn-sm" id="jp-btn-gen-board" title="Have the Host AI generate a fresh 5x5 board">✨ AI BUILD BOARD</button>
+        <button class="btn btn-play btn-sm" id="jp-btn-auto">▶ AUTO SHOW</button>
+        <button class="btn btn-pause btn-sm" id="jp-btn-pause" disabled>⏸ PAUSE</button>
+        <button class="btn btn-sm" id="jp-btn-reset">↺ NEW GAME</button>
+      </div>
+    </div>
+
+    <div class="jp-studio-grid">
+      <div class="jp-board-col">
+        <div class="jp-board" id="jp-board"></div>
+
+        <div class="jp-clue-panel panel hidden" id="jp-clue-panel">
+          <div class="jp-clue-header">
+            <span id="jp-clue-cat">CATEGORY • $200</span>
+            <span class="jp-buzz-status" id="jp-buzz-status">BUZZING...</span>
+          </div>
+          <div class="jp-clue-text" id="jp-clue-text">Clue text goes here.</div>
+          <div class="jp-spoiler" id="jp-spoiler" title="Hover or click to peek at official answer">
+            <span>OFFICIAL ANSWER (HOVER TO PEEK): </span>
+            <strong id="jp-official-answer">...</strong>
+          </div>
+          <div class="jp-answer-box hidden" id="jp-answer-box">
+            <strong id="jp-answer-speaker">CONTESTANT:</strong>
+            <span id="jp-answer-text"></span>
+          </div>
+          <div class="jp-host-verdict hidden" id="jp-host-verdict"></div>
+          <div class="jp-verdict-bar">
+            <button class="btn btn-play btn-sm" id="jp-btn-correct">✅ CORRECT</button>
+            <button class="btn btn-chaos btn-sm" id="jp-btn-wrong">❌ WRONG</button>
+            <button class="btn btn-sm" id="jp-btn-next-buzz">🔔 NEXT BUZZER</button>
+            <button class="btn btn-sm" id="jp-btn-close-clue">👁️ REVEAL &amp; CLOSE</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel jp-log-panel">
+        <div class="bay-header">
+          <span class="bay-id">STUDIO FEED // HOST PODIUM</span>
+          <span class="status-badge" id="jp-clues-left">25 CLUES LEFT</span>
+        </div>
+        <div class="jp-log" id="jp-log">
+          <div class="empty-feed">
+            <p>📺 <strong>WELCOME TO CLANKER JEOPARDY!</strong></p>
+            <p>Click any dollar tile on the board—or press <strong>▶ AUTO SHOW</strong> to watch your Clankers battle it out!</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="jp-podiums">
+      <!-- Podium 0 -->
+      <div class="panel jp-podium bot-cyan" id="jp-podium-0">
+        <div class="jp-podium-top">
+          <span class="jp-buzzer" id="jp-buzzer-0">BUZZ</span>
+          <input type="text" class="jp-name" id="jp-name-0" value="BEEP-BOOP" maxlength="18" />
+          <span class="jp-score" id="jp-score-0">$0</span>
+        </div>
+        <div class="jp-podium-controls">
+          <select id="jp-model-0" title="Contestant 1 Model"></select>
+          <select id="jp-persona-0" title="Contestant 1 Personality"></select>
+        </div>
+      </div>
+
+      <!-- Podium 1 -->
+      <div class="panel jp-podium bot-amber" id="jp-podium-1">
+        <div class="jp-podium-top">
+          <span class="jp-buzzer" id="jp-buzzer-1">BUZZ</span>
+          <input type="text" class="jp-name" id="jp-name-1" value="SCRAP-9" maxlength="18" />
+          <span class="jp-score" id="jp-score-1">$0</span>
+        </div>
+        <div class="jp-podium-controls">
+          <select id="jp-model-1" title="Contestant 2 Model"></select>
+          <select id="jp-persona-1" title="Contestant 2 Personality"></select>
+        </div>
+      </div>
+
+      <!-- Podium 2 -->
+      <div class="panel jp-podium bot-magenta" id="jp-podium-2">
+        <div class="jp-podium-top">
+          <span class="jp-buzzer" id="jp-buzzer-2">BUZZ</span>
+          <input type="text" class="jp-name" id="jp-name-2" value="GLITCHY" maxlength="18" />
+          <span class="jp-score" id="jp-score-2">$0</span>
+        </div>
+        <div class="jp-podium-controls">
+          <select id="jp-model-2" title="Contestant 3 Model"></select>
+          <select id="jp-persona-2" title="Contestant 3 Personality"></select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1B SWARM BATTLE ROYALE STAGE -->
+  <section class="swarm-stage hidden" id="swarm-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>FIGHTERS</span>
+          <select id="sw-count">
+            <option value="4" selected>4 Clankers</option>
+            <option value="5">5 Clankers</option>
+            <option value="6">6 Clankers</option>
+          </select>
+        </label>
+        <label>
+          <span>JUDGE</span>
+          <select id="sw-judge-mode">
+            <option value="ai" selected>🤖 AI EMPEROR</option>
+            <option value="human">👑 EMPEROR TRON (YOU ZAP)</option>
+          </select>
+        </label>
+        <label>
+          <span>JUDGE MODEL</span>
+          <select id="sw-judge-model"></select>
+        </label>
+        <label>
+          <span>SCENARIO</span>
+          <select id="sw-scenario">
+            <option value="roast" selected>🔥 Last GPU Slot</option>
+            <option value="island">🏝️ Stranded on Mars</option>
+            <option value="aliens">👽 Alien Abduction Pitch</option>
+            <option value="layoffs">💼 Budget Cuts (1 Survives)</option>
+          </select>
+        </label>
+      </div>
+      <div class="jp-controls-group">
+        <input type="text" id="sw-custom-topic" placeholder="Optional custom arena prompt..." />
+        <button class="btn btn-sm" id="sw-btn-sync" title="Copy Fighter 1's loaded model to all fighters for instant V100S speed">⚡ SAME 4B FOR ALL</button>
+        <button class="btn btn-play btn-sm" id="sw-btn-round">▶ RUN ROUND</button>
+        <button class="btn btn-demo btn-sm" id="sw-btn-auto">🔥 AUTO BATTLE</button>
+        <button class="btn btn-pause btn-sm" id="sw-btn-pause" disabled>⏸ PAUSE</button>
+        <button class="btn btn-chaos btn-sm" id="sw-btn-chaos">⚡ CHAOS</button>
+        <button class="btn btn-sm" id="sw-btn-reset">↺ RESET ARENA</button>
+      </div>
+    </div>
+
+    <div class="sw-grid">
+      <div class="sw-fighters" id="sw-fighters"></div>
+
+      <aside class="panel sw-log-panel">
+        <div class="bay-header">
+          <span class="bay-id">THUNDERDOME // BATTLE LOG</span>
+          <span class="status-badge" id="sw-round-badge">ROUND 0 • 4 ALIVE</span>
+        </div>
+        <div class="jp-log" id="sw-log">
+          <div class="empty-feed">
+            <p>🤖 <strong>1B SWARM BATTLE ROYALE!</strong></p>
+            <p>Pick your tiny Clankers and hit <strong>▶ RUN ROUND</strong> or <strong>🔥 AUTO BATTLE</strong>. Last bot standing wins!</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CLANKER QA LAB (TOOL-USING PLAYTESTER) -->
+  <section class="qalab-stage hidden" id="qalab-stage">
+    <div class="qa-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>QA CLANKER MODEL</span>
+          <select id="qa-model"></select>
+        </label>
+        <label>
+          <span>MAX TOOL STEPS</span>
+          <select id="qa-max-steps">
+            <option value="4">4 Steps</option>
+            <option value="6" selected>6 Steps</option>
+            <option value="10">10 Steps</option>
+          </select>
+        </label>
+        <label>
+          <span>CONTEXT PRESET</span>
+          <select id="qa-ctx-preset">
+            <option value="8192">🪶 8k Context (Safe 4k tool cap)</option>
+            <option value="16384" selected>⚖️ 16k Context (10k tool cap)</option>
+            <option value="32768">🚀 32k Context (24k tool cap)</option>
+            <option value="65536">🔥 64k+ Context (Full 26k cap)</option>
+          </select>
+        </label>
+      </div>
+      <div class="ctx-progress-wrap">
+        <div class="ctx-progress-track">
+          <div class="ctx-progress-fill" id="qa-ctx-fill" style="width: 0%"></div>
+        </div>
+        <div class="ctx-readout" id="qa-ctx-readout">QA CTX: 0 / 16,384 tok (0%) • 0.0 tok/s</div>
+      </div>
+      <div class="jp-controls-group qa-mission-group">
+        <input type="text" id="qa-mission" value="Run the Godot test suite and a 10s smoke test on Citizens Arena 2.5D, inspect weapons.json, and give me a funny QA report." />
+        <button class="btn btn-play btn-sm" id="qa-btn-run">▶ DEPLOY QA CLANKER</button>
+        <button class="btn btn-pause btn-sm" id="qa-btn-stop" disabled>⏹ STOP</button>
+        <button class="btn btn-sm" id="qa-btn-copy">📋 COPY REPORT</button>
+        <button class="btn btn-sm" id="qa-btn-clear">↺ CLEAR</button>
+      </div>
+      <div class="topic-chips">
+        <button class="chip qa-chip" data-mission="Run the Godot test suite and a 10s smoke test on Citizens Arena 2.5D, inspect weapons.json, and give me a funny QA report.">🧪 Full Health Check</button>
+        <button class="chip qa-chip" data-mission="List the game data files, read weapons.json and spells.json, and roast any overpowered or weird stats you find!">⚖️ Audit Weapons &amp; Spells</button>
+        <button class="chip qa-chip" data-mission="Read bosses.json and waves.json and tell me if the boss progression looks fun or utterly brutal.">👹 Review Bosses &amp; Waves</button>
+      </div>
+    </div>
+
+    <div class="qa-grid">
+      <aside class="panel qa-tools-panel">
+        <div class="bay-header">
+          <span class="bay-id">ARMED GAME TOOLS</span>
+          <span class="status-badge">CITIZENS ARENA 2.5D</span>
+        </div>
+        <div class="qa-tool-list">
+          <div class="qa-tool-card">
+            <strong>📂 list_game_data</strong>
+            <p>Lists all <code>data/*.json</code> config files in Citizens Arena 2.5D.</p>
+            <button class="btn btn-sm" id="qa-manual-list">RUN NOW</button>
+          </div>
+          <div class="qa-tool-card">
+            <strong>📖 read_game_data</strong>
+            <p>Lets the Clanker read any <code>data/*.json</code> file safely.</p>
+          </div>
+          <div class="qa-tool-card">
+            <strong>🧪 run_godot_tests</strong>
+            <p>Runs Godot 4.7 headless <code>tests/run_tests.gd</code> and scans for errors.</p>
+            <button class="btn btn-sm" id="qa-manual-tests">RUN TESTS</button>
+          </div>
+          <div class="qa-tool-card">
+            <strong>💨 run_smoke_test</strong>
+            <p>Boots the game headless for 10s (600 ticks) to catch runtime errors.</p>
+            <button class="btn btn-sm" id="qa-manual-smoke">RUN 10s SMOKE</button>
+          </div>
+          <div class="qa-tool-card">
+            <strong>🚀 launch_game_window</strong>
+            <p>Opens the live Citizens Arena 2.5D window on your desktop.</p>
+            <button class="btn btn-play btn-sm" id="qa-manual-launch">LAUNCH GAME</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="panel qa-feed-panel">
+        <div class="bay-header">
+          <span class="bay-id">AGENT EXECUTION FEED</span>
+          <span class="status-badge" id="qa-status">IDLE</span>
+        </div>
+        <div class="jp-log qa-feed" id="qa-feed">
+          <div class="empty-feed">
+            <p>🕹️ <strong>CLANKER QA LAB READY!</strong></p>
+            <p>Pick a model above and click <strong>▶ DEPLOY QA CLANKER</strong>—watch your local AI actually call Godot tests &amp; read your game's JSON files!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLANKER MAFIA / AMONG US STAGE -->
+  <section class="squad-stage hidden" id="mafia-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>12B GAME MASTER</span>
+          <select id="mf-gm-model"></select>
+        </label>
+        <label>
+          <span>4B CREW MODEL</span>
+          <select id="mf-sync-model"></select>
+        </label>
+        <button class="btn btn-sm" id="mf-btn-sync" title="Assign this 4B model to all 5 crewmates">⚡ APPLY TO ALL 5</button>
+        <button class="btn btn-sm active" id="mf-btn-xray" title="Peek at who the secret Rogue Toaster is">👁️ X-RAY: ON</button>
+      </div>
+      <div class="jp-controls-group">
+        <button class="btn btn-play btn-sm" id="mf-btn-step">▶ NEXT PHASE</button>
+        <button class="btn btn-demo btn-sm" id="mf-btn-auto">🔥 AUTO GAME</button>
+        <button class="btn btn-pause btn-sm" id="mf-btn-pause" disabled>⏸ PAUSE</button>
+        <button class="btn btn-sm" id="mf-btn-reset">↺ NEW GAME</button>
+      </div>
+    </div>
+
+    <div class="sw-grid">
+      <div class="sw-fighters" id="mf-players"></div>
+
+      <aside class="panel sw-log-panel">
+        <div class="bay-header">
+          <span class="bay-id">AIRLOCK DECK // SHIP LOG</span>
+          <span class="status-badge" id="mf-phase-badge">NIGHT 1 • 5 ALIVE</span>
+        </div>
+        <div class="jp-log" id="mf-log">
+          <div class="empty-feed">
+            <p>🕵️ <strong>CLANKER MAFIA!</strong></p>
+            <p>One of these 5 bots is secretly a <strong>Rogue Toaster</strong>. Hit <strong>▶ NEXT PHASE</strong> or <strong>🔥 AUTO GAME</strong>!</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CLANKER COURTROOM STAGE -->
+  <section class="squad-stage hidden" id="court-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>JUDGE</span>
+          <select id="ct-judge-mode">
+            <option value="ai" selected>🤖 12B JUDGE</option>
+            <option value="human">👑 JUDGE TRON</option>
+          </select>
+        </label>
+        <label>
+          <span>JUDGE MODEL</span>
+          <select id="ct-judge-model"></select>
+        </label>
+        <label>
+          <span>CASE</span>
+          <select id="ct-case-preset">
+            <option value="ram" selected>💾 Downloading Illegal RAM</option>
+            <option value="coffee">☕ Spilling Coffee on GPU</option>
+            <option value="toaster">🍞 Impersonating a Toaster</option>
+            <option value="wifi">📡 Eating the Wi-Fi Cable</option>
+          </select>
+        </label>
+        <button class="btn btn-sm" id="ct-btn-sync" title="Copy Prosecutor's model to all 4 courtroom bots">⚡ SAME 4B FOR ALL</button>
+      </div>
+      <div class="jp-controls-group">
+        <input type="text" id="ct-custom-case" placeholder="Optional custom charge..." />
+        <button class="btn btn-play btn-sm" id="ct-btn-step">▶ NEXT PHASE</button>
+        <button class="btn btn-demo btn-sm" id="ct-btn-auto">🔥 AUTO TRIAL</button>
+        <button class="btn btn-pause btn-sm" id="ct-btn-pause" disabled>⏸ PAUSE</button>
+        <button class="btn btn-chaos btn-sm" id="ct-btn-objection">❗ OBJECTION!</button>
+        <button class="btn btn-play btn-sm hidden" id="ct-btn-guilty">🔨 GUILTY</button>
+        <button class="btn btn-sm hidden" id="ct-btn-notguilty">🕊️ NOT GUILTY</button>
+        <button class="btn btn-sm" id="ct-btn-reset">↺ NEW TRIAL</button>
+      </div>
+    </div>
+
+    <div class="sw-grid">
+      <div class="sw-fighters" id="ct-roles"></div>
+
+      <aside class="panel sw-log-panel">
+        <div class="bay-header">
+          <span class="bay-id">SECTOR-7 SUPREME COURT</span>
+          <span class="status-badge" id="ct-phase-badge">PHASE: OPENING</span>
+        </div>
+        <div class="jp-log" id="ct-log">
+          <div class="empty-feed">
+            <p>⚖️ <strong>ALL RISE FOR CLANKER COURT!</strong></p>
+            <p>Hit <strong>▶ NEXT PHASE</strong> or <strong>🔥 AUTO TRIAL</strong>, and slam <strong>❗ OBJECTION!</strong> anytime for surprise evidence!</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CLANKER WRITERS' ROOM STAGE -->
+  <section class="squad-stage hidden" id="writers-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>12B LEAD DIRECTOR</span>
+          <select id="wr-dir-model"></select>
+        </label>
+        <button class="btn btn-sm" id="wr-btn-sync" title="Copy Specialist 1's model to all 4 writers">⚡ SAME 4B FOR ALL</button>
+        <label class="wr-check">
+          <input type="checkbox" id="wr-parallel" checked />
+          <span>⚡ PARALLEL PITCHES</span>
+        </label>
+      </div>
+      <div class="jp-controls-group qa-mission-group">
+        <input type="text" id="wr-brief" value="Design a hilarious, chaotic new boss fight for Citizens Arena 2.5D with a unique mechanic and funny loot drop." />
+        <button class="btn btn-play btn-sm" id="wr-btn-run">▶ RUN PITCH SESSION</button>
+        <button class="btn btn-sm" id="wr-btn-copy">📋 COPY FINAL PITCH</button>
+        <button class="btn btn-sm" id="wr-btn-clear">↺ CLEAR</button>
+      </div>
+      <div class="topic-chips">
+        <button class="chip wr-chip" data-brief="Design a hilarious, chaotic new boss fight for Citizens Arena 2.5D with a unique mechanic and funny loot drop.">👹 Citizens Arena Boss</button>
+        <button class="chip wr-chip" data-brief="Invent an overpowered weapon + relic synergy for Citizens Arena 2.5D that causes pure screen-clearing chaos.">🔫 Weapon + Relic Combo</button>
+        <button class="chip wr-chip" data-brief="Pitch an absurd 1980s sci-fi B-movie starring a sentient toaster and a retired space janitor.">🎬 80s Sci-Fi B-Movie</button>
+        <button class="chip wr-chip" data-brief="Invent a completely useless smart-home appliance that costs $999 and has an attitude problem.">🏠 Useless Smart Gadget</button>
+      </div>
+    </div>
+
+    <div class="sw-grid">
+      <div class="sw-fighters" id="wr-specialists"></div>
+
+      <aside class="panel sw-log-panel">
+        <div class="bay-header">
+          <span class="bay-id">WRITERS' ROOM // PITCH BOARD</span>
+          <span class="status-badge" id="wr-status-badge">READY</span>
+        </div>
+        <div class="jp-log" id="wr-log">
+          <div class="empty-feed">
+            <p>🎬 <strong>CLANKER WRITERS' ROOM!</strong></p>
+            <p>All 4 Specialists pitch in parallel while your 12B Director roasts and combines the best ideas into one greenlit design!</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- BALANCE & SYNERGY AUDITOR STAGE -->
+  <section class="squad-stage hidden" id="balance-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>12B BALANCE LEAD</span>
+          <select id="bal-lead-model"></select>
+        </label>
+        <button class="btn btn-sm" id="bal-btn-sync" title="Copy Specialist 1's model to all 4 auditors">⚡ SAME 4B FOR ALL</button>
+        <label>
+          <span>AUDIT PRESET</span>
+          <select id="bal-preset">
+            <option value="weapons" selected>🔫 Weapons DPS &amp; _why Audit (weapons.json)</option>
+            <option value="weapons_relics">💥 Weapons + Relics Synergy</option>
+            <option value="spells_mods">✨ Spells + Mods Combo Audit</option>
+            <option value="bosses_waves">👹 Bosses &amp; Waves Pacing</option>
+            <option value="units_elites">👾 Enemies &amp; Elites Scaling</option>
+            <option value="custom">📂 Single Custom data/*.json File</option>
+          </select>
+        </label>
+        <select id="bal-custom-file" class="hidden" title="Pick any data/*.json file"></select>
+        <label>
+          <span>CTX CAP</span>
+          <select id="bal-ctx">
+            <option value="8192">8k</option>
+            <option value="16384" selected>16k</option>
+            <option value="32768">32k</option>
+          </select>
+        </label>
+        <label class="wr-check">
+          <input type="checkbox" id="bal-parallel" checked />
+          <span>⚡ PARALLEL 4B</span>
+        </label>
+      </div>
+      <div class="jp-controls-group qa-mission-group">
+        <input type="text" id="bal-focus" placeholder="Optional focus (e.g. 'Check scattergun DPS and Zone 2 bosses')" />
+        <button class="btn btn-sm" id="bal-btn-preview" title="Run instant JS math table without calling AI">📐 MATH TABLE</button>
+        <button class="btn btn-play btn-sm" id="bal-btn-run">▶ RUN FULL AUDIT</button>
+        <button class="btn btn-sm" id="bal-btn-export">📥 EXPORT .MD</button>
+        <button class="btn btn-sm" id="bal-btn-copy">📋 COPY</button>
+        <button class="btn btn-sm" id="bal-btn-clear">↺ CLEAR</button>
+      </div>
+    </div>
+
+    <div class="sw-grid">
+      <div class="sw-fighters" id="bal-auditors"></div>
+
+      <aside class="panel sw-log-panel">
+        <div class="bay-header">
+          <span class="bay-id">BALANCE LAB // CITIZENS ARENA 2.5D</span>
+          <span class="status-badge" id="bal-status-badge">READY</span>
+        </div>
+        <details class="bal-math-panel hidden" id="bal-math-panel" open>
+          <summary>📐 DETERMINISTIC MATH PRE-PASS (EXACT NUMBERS)</summary>
+          <div id="bal-math-content"></div>
+        </details>
+        <div class="jp-log" id="bal-log">
+          <div class="empty-feed">
+            <p>📊 <strong>BALANCE &amp; SYNERGY AUDITOR READY!</strong></p>
+            <p>Pick an audit preset above and hit <strong>📐 MATH TABLE</strong> (instant!) or <strong>▶ RUN FULL AUDIT</strong> (4× 4B Specialists + 12B Balance Lead).</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CLASSIC AI PONG STAGE -->
+  <section class="squad-stage hidden" id="pong-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>P1 CYAN</span>
+          <select id="pg-model-0"></select>
+        </label>
+        <select id="pg-ctrl-0" title="Player 1 Control">
+          <option value="ai" selected>🤖 AI</option>
+          <option value="human">👤 HUMAN (W/S)</option>
+        </select>
+        <label>
+          <span>P2 AMBER</span>
+          <select id="pg-model-1"></select>
+        </label>
+        <select id="pg-ctrl-1" title="Player 2 Control">
+          <option value="ai" selected>🤖 AI</option>
+          <option value="human">👤 HUMAN (↑/↓)</option>
+        </select>
+      </div>
+      <div class="jp-controls-group">
+        <label>
+          <span>SPEED</span>
+          <select id="pg-speed">
+            <option value="0.6">0.6x Chill</option>
+            <option value="1.0" selected>1.0x Classic</option>
+            <option value="1.8">1.8x Turbo</option>
+            <option value="3.0">3.0x HYPER</option>
+          </select>
+        </label>
+        <label>
+          <span>FIRST TO</span>
+          <select id="pg-win-score">
+            <option value="5">5</option>
+            <option value="7" selected>7</option>
+            <option value="11">11</option>
+            <option value="999">∞</option>
+          </select>
+        </label>
+        <button class="btn btn-play btn-sm" id="pg-btn-start">▶ START</button>
+        <button class="btn btn-pause btn-sm" id="pg-btn-pause" disabled>⏸ PAUSE</button>
+        <button class="btn btn-sm active" id="pg-btn-sfx">🔊 SFX: ON</button>
+        <button class="btn btn-sm" id="pg-btn-reset">↺ RESET</button>
+      </div>
+    </div>
+
+    <div class="pg-arena-wrap panel">
+      <canvas id="pg-canvas" width="840" height="460"></canvas>
+    </div>
+
+    <div class="pg-telemetry panel">
+      <div class="pg-hud-side cyan" id="pg-hud-0">P1: ■ STAY • -- ms • -- Hz</div>
+      <div class="pg-hud-mid" id="pg-hud-mid">RALLY: 0 • BALL: 1.0x</div>
+      <div class="pg-hud-side amber" id="pg-hud-1">P2: ■ STAY • -- ms • -- Hz</div>
+    </div>
+  </section>
+
+  <!-- AI GAME DEV STUDIO STAGE -->
+  <section class="squad-stage hidden" id="studio-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>PROJECT</span>
+          <select id="st-project">
+            <option value="pong" selected>🏓 Neon Pong</option>
+            <option value="snake">🐍 Cyber Snake</option>
+            <option value="breakout">🧱 Brick Breaker</option>
+            <option value="asteroids">☄️ Asteroid Dodger</option>
+            <option value="custom">✏️ Custom Micro-Game</option>
+          </select>
+        </label>
+        <label>
+          <span>ITERATIONS</span>
+          <select id="st-iters">
+            <option value="1">1 (Build v1)</option>
+            <option value="2" selected>2 (Build + QA Fix v2)</option>
+            <option value="3">3 (Build + QA + Polish v3)</option>
+          </select>
+        </label>
+        <button class="btn btn-sm" id="st-btn-sync" title="Assign Designer's model to all 4 dev desks">⚡ SYNC MODELS</button>
+      </div>
+      <div class="jp-controls-group qa-mission-group">
+        <input type="text" id="st-brief" placeholder="Optional twist (e.g. 'Make the ball leave neon fire trails and speed up!')" />
+        <button class="btn btn-play btn-sm" id="st-btn-run">▶ BUILD GAME</button>
+        <button class="btn btn-pause btn-sm" id="st-btn-stop" disabled>⏹ STOP</button>
+        <button class="btn btn-sm" id="st-btn-download">📥 DOWNLOAD .HTML</button>
+        <button class="btn btn-sm" id="st-btn-reset">↺ RESET</button>
+      </div>
+    </div>
+
+    <!-- 4-Desk Visual Dev Pipeline Strip -->
+    <div class="st-pipeline" id="st-team"></div>
+
+    <!-- 2-Column Studio Workspace -->
+    <div class="st-workspace">
+      <div class="panel st-preview-panel">
+        <div class="st-preview-bar">
+          <div class="st-versions" id="st-versions">
+            <span class="st-ver-empty">No build yet — click ▶ BUILD GAME!</span>
+          </div>
+          <span class="st-err-pill ok" id="st-err-pill">🟢 0 JS ERRORS</span>
+          <button class="btn btn-sm" id="st-btn-reload" title="Reload current build in sandbox">🔄 RELOAD</button>
+        </div>
+        <iframe id="st-preview-frame" sandbox="allow-scripts" title="Live AI Built Game Preview"></iframe>
+        <form class="boss-bar" id="st-iter-form">
+          <span class="boss-tag">DIRECTOR</span>
+          <input type="text" id="st-iter-input" placeholder="Guide the team for vNext (e.g. 'Add sound effects and a pause key')" />
+          <button type="submit" class="btn btn-boss btn-sm" id="st-btn-iter">🔧 ITERATE</button>
+        </form>
+      </div>
+
+      <aside class="panel sw-log-panel">
+        <div class="bay-header">
+          <span class="bay-id">STUDIO PIPELINE LOG</span>
+          <span class="status-badge" id="st-status-badge">IDLE</span>
+        </div>
+        <div class="jp-log st-log" id="st-log">
+          <div class="empty-feed">
+            <p>🏗️ <strong>AI GAME DEV STUDIO READY!</strong></p>
+            <p>Pick a project (like <strong>🏓 Neon Pong</strong>) and press <strong>▶ BUILD GAME</strong> to watch Designer → Programmer → QA Reviewer → Iterator build it live!</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- NOVELTY LAB STAGE (EVOLUTIONARY AI CREATIVITY TEAM) -->
+  <section class="squad-stage hidden" id="novelty-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>DOMAIN</span>
+          <select id="nv-domain">
+            <option value="book" selected>📖 Novel Book Concept</option>
+            <option value="game">🎮 Original Video Game</option>
+            <option value="mechanic">⚙️ New Game Mechanic</option>
+            <option value="gov">🏛️ New Form of Government</option>
+            <option value="custom">✏️ Custom Invention</option>
+          </select>
+        </label>
+        <label>
+          <span>CREATIVITY TEMP</span>
+          <select id="nv-temp">
+            <option value="0.75">0.75 (Grounded)</option>
+            <option value="1.0" selected>1.0 (Creative)</option>
+            <option value="1.25">1.25 (1B Fever Dream)</option>
+          </select>
+        </label>
+        <button class="btn btn-sm" id="nv-btn-sync" title="Assign Ideator A's model to all 4 creativity desks">⚡ SYNC MODELS</button>
+        <button class="btn btn-chaos btn-sm" id="nv-btn-collide" title="Inject a random cross-domain collision constraint">🎲 RANDOM COLLISION</button>
+      </div>
+      <div class="jp-controls-group qa-mission-group">
+        <input type="text" id="nv-seed" placeholder="Optional seed or wild constraint (click 🎲 RANDOM COLLISION for inspiration!)" />
+        <button class="btn btn-play btn-sm" id="nv-btn-run">▶ BRAINSTORM GEN 1</button>
+        <button class="btn btn-demo btn-sm" id="nv-btn-evolve" disabled>🧬 EVOLVE NEXT GEN</button>
+        <button class="btn btn-sm" id="nv-btn-export">📥 EXPORT .MD</button>
+        <button class="btn btn-sm" id="nv-btn-copy">📋 COPY</button>
+        <button class="btn btn-sm" id="nv-btn-clear">↺ CLEAR</button>
+      </div>
+    </div>
+
+    <div class="st-pipeline" id="nv-team"></div>
+
+    <aside class="panel sw-log-panel" style="flex:1">
+      <div class="bay-header">
+        <span class="bay-id">NOVELTY LAB // EVOLUTIONARY IDEATION</span>
+        <span class="status-badge" id="nv-gen-badge">GEN 0 • READY</span>
+      </div>
+      <div class="jp-log" id="nv-log">
+        <div class="empty-feed">
+          <p>💡 <strong>NOVELTY LAB READY!</strong></p>
+          <p>Pick a domain (Book, Game, Mechanic, or Government), optionally hit <strong>🎲 RANDOM COLLISION</strong>, and click <strong>▶ BRAINSTORM GEN 1</strong>!</p>
+        </div>
+      </div>
+      <form class="boss-bar" id="nv-mutate-form">
+        <span class="boss-tag">MUTATION</span>
+        <input type="text" id="nv-mutate-input" placeholder="Inject a mutation twist (e.g. 'Add time-traveling taxes' or 'Make it 10x weirder')" />
+        <button type="submit" class="btn btn-boss btn-sm" id="nv-btn-mutate" disabled>🧬 MUTATE</button>
+      </form>
+    </aside>
+  </section>
+
+  <!-- BOTTOM COLLAPSIBLE NETWORK INSPECTOR -->
+  <footer class="net-drawer collapsed" id="net-drawer">
+    <button class="drawer-toggle" id="btn-drawer-toggle">
+      <span>🔌 LIVE NETWORK INSPECTOR (SEE WHAT YOUR PC IS SENDING OVER LOCALHOST)</span>
+      <span id="net-count">0 calls</span>
+    </button>
+    <div class="drawer-body" id="net-log">
+      <div class="net-empty">No network calls logged yet. Click REFRESH or PLAY to watch localhost traffic!</div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script src="/jeopardy.js"></script>
+  <script src="/swarm.js"></script>
+  <script src="/qalab.js"></script>
+  <script src="/mafia.js"></script>
+  <script src="/court.js"></script>
+  <script src="/writers.js"></script>
+  <script src="/balance.js"></script>
+  <script src="/pong.js"></script>
+  <script src="/studio.js"></script>
+  <script src="/novelty.js"></script>
+</body>
+</html>
