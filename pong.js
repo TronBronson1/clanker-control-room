@@ -121,11 +121,9 @@
     const sideName = side === 0 ? "LEFT" : "RIGHT";
 
     while (pg.running && pg.active && el.ctrls[side].value === "ai" && pg.winner === null) {
-      const bx = Math.round((pg.ball.x / W) * 100);
-      const by = Math.round((pg.ball.y / H) * 100);
-      const vx = pg.ball.vx >= 0 ? "R" : "L";
-      const vy = pg.ball.vy >= 0 ? "D" : "U";
-      const py = Math.round(((p.y + PADDLE_H / 2) / H) * 100);
+      // Intuitive Y-up height: 0 = bottom, 100 = top
+      const ballHeight = Math.round(((H - pg.ball.y) / H) * 100);
+      const paddleHeight = Math.round(((H - (p.y + PADDLE_H / 2)) / H) * 100);
 
       const start = performance.now();
       let move = { cmd: 0, label: "■ STAY" };
@@ -133,18 +131,19 @@
       if (api?.isDemoMode() || !api?.isLmOnline() || !el.models[side].value) {
         const delay = side === 0 ? 55 : 90;
         await new Promise((r) => setTimeout(r, delay));
-        const diff = by - py;
-        if (diff < -4) move = { cmd: -1, label: "▲ UP" };
-        else if (diff > 4) move = { cmd: 1, label: "▼ DOWN" };
+        const diff = ballHeight - paddleHeight;
+        if (diff > 4) move = { cmd: -1, label: "▲ UP" };
+        else if (diff < -4) move = { cmd: 1, label: "▼ DOWN" };
       } else {
         const res = await api.callChat({
           model: el.models[side].value,
-          temperature: 0.1,
-          maxTokens: 8,
+          temperature: 0.0,
+          maxTokens: 6,
           silent: true,
+          disableThinking: true,
           messages: [
-            { role: "system", content: "You play Pong. Move paddle to match Ball Y. Reply ONLY ONE WORD: UP, DOWN, or STAY." },
-            { role: "user", content: `Side:${sideName} Ball(${bx},${by}) Dir(${vx},${vy}) PaddleY:${py} ->` }
+            { role: "system", content: "You play Pong. Height 0 is bottom, 100 is top. If BallHeight > PaddleHeight reply UP. If BallHeight < PaddleHeight reply DOWN. Otherwise reply STAY. Output ONLY ONE WORD: UP, DOWN, or STAY." },
+            { role: "user", content: `BallHeight=${ballHeight}, PaddleHeight=${paddleHeight}. Move:` }
           ]
         });
         if (res.ok) {

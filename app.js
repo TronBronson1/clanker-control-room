@@ -1147,9 +1147,12 @@
       state.modelListeners.push(cb);
       if (state.models.length > 0) cb(state.models);
     },
-    callChat: async ({ model, messages, temperature = 0.7, maxTokens = 500, silent = false }) => {
+    callChat: async ({ model, messages, temperature = 0.7, maxTokens = 500, silent = false, disableThinking = false }) => {
       const port = getLmPort();
       const payload = { model, messages, temperature, max_tokens: maxTokens };
+      if (disableThinking) {
+        payload.chat_template_kwargs = { enable_thinking: false };
+      }
       const start = performance.now();
       if (!silent) setNetLed(true);
       try {
