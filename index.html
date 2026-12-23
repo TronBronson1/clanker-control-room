@@ -29,6 +29,7 @@
           <option value="jeopardy">📺 Clanker Jeopardy!</option>
           <option value="mafia">🕵️ Clanker Mafia (Among Us)</option>
           <option value="pong">🏓 Super-Speed AI Pong</option>
+          <option value="story">📖 Story Relay (4-Bot Chain)</option>
         </optgroup>
         <optgroup label="💼 Work &amp; Game Lab">
           <option value="studio">🏗️ AI Game Dev Studio (Live Code!)</option>
@@ -173,6 +174,10 @@
         <button class="hub-card" data-launch-mode="pong">
           <div class="hub-card-top"><span>🏓 Super-Speed AI Pong</span><span class="hub-concept">1-Token Async Loop</span></div>
           <p class="hub-card-desc">60 FPS neon Pong where models race on pure reflex speed (Hz)—or jump in yourself with W/S or ↑/↓!</p>
+        </button>
+        <button class="hub-card" data-launch-mode="story">
+          <div class="hub-card-top"><span>📖 Story Relay (4-Bot Chain)</span><span class="hub-concept">Sequential Baton-Passing</span></div>
+          <p class="hub-card-desc">Give a story premise and watch 4 pre-loaded Clankers pass the baton, building directly on the last bot's words!</p>
         </button>
       </div>
     </div>
@@ -1321,6 +1326,68 @@
     </div>
   </section>
 
+  <!-- STORY RELAY (4-BOT COLLABORATIVE CHAIN) STAGE -->
+  <section class="squad-stage hidden" id="story-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>PARAGRAPH SIZE</span>
+          <select id="sr-length">
+            <option value="140">Short (2-3 sent)</option>
+            <option value="260" selected>Chapter Beat (4-5 sent)</option>
+            <option value="500">Long Scene</option>
+          </select>
+        </label>
+        <label>
+          <span>PACE</span>
+          <select id="sr-delay">
+            <option value="400">Turbo (0.4s)</option>
+            <option value="1200" selected>Normal (1.2s)</option>
+            <option value="2500">Chill (2.5s)</option>
+          </select>
+        </label>
+        <button class="btn btn-sm" id="sr-btn-sync" title="Copy Author 1's model to all 4 authors">⚡ SAME 4B FOR ALL</button>
+      </div>
+      <div class="jp-controls-group qa-mission-group">
+        <input type="text" id="sr-premise" value="A retired space bounty hunter discovers a talking toaster locked inside an abandoned orbital mall." />
+        <button class="btn btn-play btn-sm" id="sr-btn-step">▶ NEXT AUTHOR</button>
+        <button class="btn btn-demo btn-sm" id="sr-btn-auto">🔥 AUTO RELAY</button>
+        <button class="btn btn-pause btn-sm" id="sr-btn-pause" disabled>⏸ PAUSE</button>
+        <button class="btn btn-sm" id="sr-btn-export">📥 EXPORT BOOK (.MD)</button>
+        <button class="btn btn-sm" id="sr-btn-copy">📋 COPY</button>
+        <button class="btn btn-sm" id="sr-btn-reset">↺ NEW STORY</button>
+      </div>
+      <div class="topic-chips">
+        <button class="chip sr-chip" data-premise="A retired space bounty hunter discovers a talking toaster locked inside an abandoned orbital mall.">🚀 Orbital Mall Toaster</button>
+        <button class="chip sr-chip" data-premise="Three goblin roommates accidentally summon an ancient dragon while trying to fix their Wi-Fi router.">🐉 Goblin Wi-Fi Ritual</button>
+        <button class="chip sr-chip" data-premise="A detective realizes every suspect in the mansion is actually the same time-traveling guy in different hats.">🕵️ Time-Travel Hats</button>
+        <button class="chip sr-chip" data-premise="Two mech pilots get trapped in an elevator with a vending machine that only accepts compliments.">🤖 Mech Elevator</button>
+      </div>
+    </div>
+
+    <div class="sw-grid">
+      <div class="sw-fighters" id="sr-authors"></div>
+
+      <aside class="panel sw-log-panel">
+        <div class="bay-header">
+          <span class="bay-id">LIVE MANUSCRIPT // BATON RELAY</span>
+          <span class="status-badge" id="sr-turn-badge">PARAGRAPH 0 • NEXT: AUTHOR 1</span>
+        </div>
+        <div class="jp-log" id="sr-log">
+          <div class="empty-feed">
+            <p>📖 <strong>STORY RELAY READY!</strong></p>
+            <p>Pick your 4 models (or click <strong>🚀 PRELOAD SQUAD</strong> at the top), set a premise, and hit <strong>🔥 AUTO RELAY</strong>!</p>
+          </div>
+        </div>
+        <form class="boss-bar" id="sr-steer-form">
+          <span class="boss-tag">DIRECTOR</span>
+          <input type="text" id="sr-steer-input" placeholder="Steer the next author (e.g. 'Now a giant mechanical duck crashes through the roof!')" />
+          <button type="submit" class="btn btn-boss btn-sm" id="sr-btn-steer">🧭 STEER</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
   <!-- BOTTOM COLLAPSIBLE NETWORK INSPECTOR -->
   <footer class="net-drawer collapsed" id="net-drawer">
     <button class="drawer-toggle" id="btn-drawer-toggle">
@@ -1345,5 +1412,6 @@
   <script src="/novelty.js"></script>
   <script src="/hype.js"></script>
   <script src="/shrink.js"></script>
+  <script src="/story.js"></script>
 </body>
 </html>

@@ -108,6 +108,7 @@
     noveltyStage: $("novelty-stage"),
     hypeStage: $("hype-stage"),
     shrinkStage: $("shrink-stage"),
+    storyStage: $("story-stage"),
     autosaveIndicator: $("autosave-indicator"),
     restoreBanner: $("restore-banner"),
     restoreText: $("restore-text"),
@@ -311,6 +312,7 @@
     const isNovelty = mode === "novelty";
     const isHype = mode === "hype";
     const isShrink = mode === "shrink";
+    const isStory = mode === "story";
     const isStageMain = mode === "fun" || isWork;
 
     document.body.classList.toggle("work-mode", isWork);
@@ -331,6 +333,7 @@
     el.noveltyStage.classList.toggle("hidden", !isNovelty);
     el.hypeStage.classList.toggle("hidden", !isHype);
     el.shrinkStage.classList.toggle("hidden", !isShrink);
+    el.storyStage.classList.toggle("hidden", !isStory);
 
     if (window.JeopardyApp) isJeopardy ? window.JeopardyApp.onEnter() : window.JeopardyApp.onLeave();
     if (window.SwarmApp) isSwarm ? window.SwarmApp.onEnter() : window.SwarmApp.onLeave();
@@ -344,6 +347,7 @@
     if (window.NoveltyApp) isNovelty ? window.NoveltyApp.onEnter() : window.NoveltyApp.onLeave();
     if (window.HypeApp) isHype ? window.HypeApp.onEnter() : window.HypeApp.onLeave();
     if (window.ShrinkApp) isShrink ? window.ShrinkApp.onEnter() : window.ShrinkApp.onLeave();
+    if (window.StoryApp) isStory ? window.StoryApp.onEnter() : window.StoryApp.onLeave();
 
     if (!isStageMain) {
       if (!isHub) el.restoreBanner.classList.add("hidden");
@@ -1188,7 +1192,7 @@
     const stageIds = [
       "main-stage", "jeopardy-stage", "swarm-stage", "qalab-stage",
       "mafia-stage", "court-stage", "writers-stage", "balance-stage",
-      "pong-stage", "studio-stage", "novelty-stage", "hype-stage", "shrink-stage"
+      "pong-stage", "studio-stage", "novelty-stage", "hype-stage", "shrink-stage", "story-stage"
     ];
     const activeEl = stageIds.map((id) => $(id)).find((node) => node && !node.classList.contains("hidden"));
     if (!activeEl) return [];

@@ -336,6 +336,11 @@ try {
                 $bytes = [System.IO.File]::ReadAllBytes($filePath)
                 Send-BytesResponse -Response $response -StatusCode 200 -ContentType "application/javascript; charset=utf-8" -Bytes $bytes
             }
+            elseif ($method -eq "GET" -and $path -eq "/story.js") {
+                $filePath = Join-Path $RootDir "story.js"
+                $bytes = [System.IO.File]::ReadAllBytes($filePath)
+                Send-BytesResponse -Response $response -StatusCode 200 -ContentType "application/javascript; charset=utf-8" -Bytes $bytes
+            }
             elseif ($method -eq "POST" -and $path -eq "/api/tool") {
                 $reader = New-Object System.IO.StreamReader($request.InputStream, [System.Text.Encoding]::UTF8)
                 $reqBody = $reader.ReadToEnd()
