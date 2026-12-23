@@ -107,6 +107,7 @@
     studioStage: $("studio-stage"),
     noveltyStage: $("novelty-stage"),
     hypeStage: $("hype-stage"),
+    shrinkStage: $("shrink-stage"),
     autosaveIndicator: $("autosave-indicator"),
     restoreBanner: $("restore-banner"),
     restoreText: $("restore-text"),
@@ -304,6 +305,7 @@
     const isStudio = mode === "studio";
     const isNovelty = mode === "novelty";
     const isHype = mode === "hype";
+    const isShrink = mode === "shrink";
     const isStageMain = mode === "fun" || isWork;
 
     document.body.classList.toggle("work-mode", isWork);
@@ -323,6 +325,7 @@
     el.studioStage.classList.toggle("hidden", !isStudio);
     el.noveltyStage.classList.toggle("hidden", !isNovelty);
     el.hypeStage.classList.toggle("hidden", !isHype);
+    el.shrinkStage.classList.toggle("hidden", !isShrink);
 
     if (window.JeopardyApp) isJeopardy ? window.JeopardyApp.onEnter() : window.JeopardyApp.onLeave();
     if (window.SwarmApp) isSwarm ? window.SwarmApp.onEnter() : window.SwarmApp.onLeave();
@@ -335,6 +338,7 @@
     if (window.StudioApp) isStudio ? window.StudioApp.onEnter() : window.StudioApp.onLeave();
     if (window.NoveltyApp) isNovelty ? window.NoveltyApp.onEnter() : window.NoveltyApp.onLeave();
     if (window.HypeApp) isHype ? window.HypeApp.onEnter() : window.HypeApp.onLeave();
+    if (window.ShrinkApp) isShrink ? window.ShrinkApp.onEnter() : window.ShrinkApp.onLeave();
 
     if (!isStageMain) {
       if (!isHub) el.restoreBanner.classList.add("hidden");

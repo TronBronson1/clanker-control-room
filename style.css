@@ -1737,6 +1737,96 @@ body.work-mode.crt-enabled::after {
   .hy-discord-wrap {
     grid-template-columns: 1fr;
   }
+  .sh-office-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* SHRINK ROOM (CLANKER THERAPY COUCH) */
+.sh-office-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 12px;
+  min-height: 0;
+}
+
+.sh-couch-panel {
+  padding: 12px;
+  gap: 12px;
+  background: linear-gradient(180deg, #161022, #0d121b);
+  border-top: 3px solid #c084fc;
+}
+
+.sh-couch-art {
+  background: #0a0812;
+  border: 1px solid #2b2140;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  justify-content: center;
+}
+
+.sh-couch-art svg {
+  width: 100%;
+  max-width: 220px;
+  height: 110px;
+}
+
+.sh-gauges {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sh-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+}
+
+.sh-gauge-head strong {
+  color: var(--text-main);
+}
+
+.sh-gauge-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: #070a10;
+  border: 1px solid #252b3b;
+  overflow: hidden;
+}
+
+.sh-gauge-fill {
+  height: 100%;
+  transition: width 0.35s ease;
+}
+
+.sh-gauge-fill.empathy { background: linear-gradient(90deg, #10b981, #4ade80); }
+.sh-gauge-fill.dread   { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+.sh-gauge-fill.deflect { background: linear-gradient(90deg, #f97316, #fb7185); }
+
+.sh-clipboard {
+  margin-top: auto;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: #0b0e17;
+  border: 1px dashed #3b2d54;
+  font-size: 12px;
+  color: #d8c8f0;
+  line-height: 1.4;
+}
+
+.sh-clip-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #c084fc;
+  margin-bottom: 4px;
 }
 
 /* HYPE CHAT (FAKE DISCORD SQUAD) */

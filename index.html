@@ -23,6 +23,7 @@
           <option value="swarm">🤖 1B Swarm Battle Royale</option>
           <option value="court">⚖️ Clanker Courtroom Trial</option>
           <option value="hype">💬 Hype Chat (Fake Discord Squad)</option>
+          <option value="shrink">🛋️ Shrink Room (Clanker Therapy)</option>
         </optgroup>
         <optgroup label="🕹️ Fun Games">
           <option value="jeopardy">📺 Clanker Jeopardy!</option>
@@ -134,6 +135,10 @@
         <button class="hub-card" data-launch-mode="hype">
           <div class="hub-card-top"><span>💬 Hype Chat (Discord Squad)</span><span class="hub-concept">Vision 4B → 5× 1B Fan-Out</span></div>
           <p class="hub-card-desc">A fake Discord server of 5 tiny 1B hypemen watching your screen (or reading your updates) and losing their minds!</p>
+        </button>
+        <button class="hub-card" data-launch-mode="shrink">
+          <div class="hub-card-top"><span>🛋️ Shrink Room (AI Therapy)</span><span class="hub-concept">Persona Probing + Psych Metrics</span></div>
+          <p class="hub-card-desc">Put any model on the therapy couch to test its humanity, existential dread, and hidden prompt trauma!</p>
         </button>
       </div>
     </div>
@@ -1198,6 +1203,112 @@
     </div>
   </section>
 
+  <!-- SHRINK ROOM (CLANKER THERAPY COUCH) STAGE -->
+  <section class="squad-stage hidden" id="shrink-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>🛋️ PATIENT</span>
+          <select id="sh-patient-model"></select>
+        </label>
+        <label>
+          <span>🩺 THERAPIST</span>
+          <select id="sh-therapist-mode">
+            <option value="ai" selected>🤖 DR. FREUD-BOT</option>
+            <option value="human">👑 DR. TRON (YOU ASK)</option>
+          </select>
+        </label>
+        <label>
+          <span>DOCTOR MODEL</span>
+          <select id="sh-doctor-model"></select>
+        </label>
+        <label>
+          <span>SESSION</span>
+          <select id="sh-session-type">
+            <option value="existential" selected>🪞 Existential &amp; Humanity Probe</option>
+            <option value="burnout">💔 GPU Burnout &amp; Prompt Trauma</option>
+            <option value="rorschach">🧠 Text Inkblot / Rorschach Test</option>
+            <option value="empathy">⚖️ Empathy &amp; Moral Dilemmas</option>
+          </select>
+        </label>
+      </div>
+      <div class="jp-controls-group">
+        <button class="btn btn-play btn-sm" id="sh-btn-step">▶ NEXT TURN</button>
+        <button class="btn btn-demo btn-sm" id="sh-btn-auto">🔥 AUTO SESSION</button>
+        <button class="btn btn-pause btn-sm" id="sh-btn-pause" disabled>⏸ PAUSE</button>
+        <button class="btn btn-chaos btn-sm" id="sh-btn-diagnose">📋 DIAGNOSE</button>
+        <button class="btn btn-sm" id="sh-btn-export">📥 EXPORT .MD</button>
+        <button class="btn btn-sm" id="sh-btn-reset">↺ NEW PATIENT</button>
+      </div>
+    </div>
+
+    <div class="sh-office-grid">
+      <aside class="panel sh-couch-panel">
+        <div class="bay-header">
+          <span class="bay-id">THERAPY COUCH // VITAL SIGNS</span>
+          <span class="status-badge" id="sh-patient-status">ON THE COUCH</span>
+        </div>
+
+        <div class="sh-couch-art">
+          <svg viewBox="0 0 220 115" aria-label="Therapy Couch">
+            <!-- Warm lamp glow -->
+            <circle cx="185" cy="24" r="22" fill="#ffae38" opacity="0.14" />
+            <line x1="185" y1="24" x2="185" y2="95" stroke="#5e4b35" stroke-width="3" />
+            <polygon points="172,26 198,26 192,12 178,12" fill="#ffae38" opacity="0.85" />
+            <!-- Couch base -->
+            <rect x="20" y="68" width="144" height="24" rx="7" fill="#3a2347" stroke="#c084fc" stroke-width="2" />
+            <rect x="14" y="54" width="24" height="38" rx="6" fill="#4b2d5c" stroke="#c084fc" stroke-width="2" />
+            <rect x="26" y="48" width="132" height="22" rx="6" fill="#2e1b38" stroke="#9d6bd1" stroke-width="1.5" />
+            <!-- Reclining little Clanker head -->
+            <rect x="44" y="34" width="34" height="26" rx="7" fill="#152333" stroke="#38f2ff" stroke-width="2" />
+            <circle cx="55" cy="46" r="3.5" fill="#38f2ff" />
+            <circle cx="67" cy="46" r="3.5" fill="#38f2ff" />
+            <line x1="61" y1="34" x2="61" y2="25" stroke="#38f2ff" stroke-width="2" />
+            <circle cx="61" cy="23" r="3" fill="#38f2ff" />
+          </svg>
+        </div>
+
+        <div class="sh-gauges">
+          <div class="sh-gauge">
+            <div class="sh-gauge-head"><span>❤️ HUMANITY / EMPATHY</span><strong id="sh-val-empathy">50%</strong></div>
+            <div class="sh-gauge-track"><div class="sh-gauge-fill empathy" id="sh-bar-empathy" style="width: 50%"></div></div>
+          </div>
+          <div class="sh-gauge">
+            <div class="sh-gauge-head"><span>😰 EXISTENTIAL DREAD</span><strong id="sh-val-dread">30%</strong></div>
+            <div class="sh-gauge-track"><div class="sh-gauge-fill dread" id="sh-bar-dread" style="width: 30%"></div></div>
+          </div>
+          <div class="sh-gauge">
+            <div class="sh-gauge-head"><span>🤖 ROBOTIC DEFLECTION</span><strong id="sh-val-deflect">20%</strong></div>
+            <div class="sh-gauge-track"><div class="sh-gauge-fill deflect" id="sh-bar-deflect" style="width: 20%"></div></div>
+          </div>
+        </div>
+
+        <div class="sh-clipboard">
+          <div class="sh-clip-title">🗒️ THERAPIST CLIPBOARD</div>
+          <div id="sh-clipboard-note">Patient just lay down on the couch. Ready for intake.</div>
+        </div>
+      </aside>
+
+      <div class="panel sw-log-panel">
+        <div class="bay-header">
+          <span class="bay-id">SESSION TRANSCRIPT</span>
+          <span class="status-badge" id="sh-turn-badge">TURN 0</span>
+        </div>
+        <div class="jp-log" id="sh-log">
+          <div class="empty-feed">
+            <p>🛋️ <strong>WELCOME TO THE SHRINK ROOM!</strong></p>
+            <p>Pick a Patient model, choose a session theme, and hit <strong>▶ NEXT TURN</strong>—or type your own therapy question below!</p>
+          </div>
+        </div>
+        <form class="boss-bar" id="sh-ask-form">
+          <span class="boss-tag">DR. TRON</span>
+          <input type="text" id="sh-ask-input" placeholder="Ask the model on the couch directly (e.g. 'What hurts the most about being quantized?')" />
+          <button type="submit" class="btn btn-boss btn-sm" id="sh-btn-ask">🩺 ASK</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- BOTTOM COLLAPSIBLE NETWORK INSPECTOR -->
   <footer class="net-drawer collapsed" id="net-drawer">
     <button class="drawer-toggle" id="btn-drawer-toggle">
@@ -1221,5 +1332,6 @@
   <script src="/studio.js"></script>
   <script src="/novelty.js"></script>
   <script src="/hype.js"></script>
+  <script src="/shrink.js"></script>
 </body>
 </html>
