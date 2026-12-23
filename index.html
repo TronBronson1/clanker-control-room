@@ -67,6 +67,8 @@
         <span>LM PORT</span>
         <input type="number" id="lm-port" value="1234" min="1" max="65535" />
       </label>
+      <button class="btn btn-play btn-sm" id="btn-preload-squad" title="Pre-load all selected models in the active mode into VRAM at once">🚀 PRELOAD SQUAD</button>
+      <button class="btn btn-sm" id="btn-unload-all" title="Unload all models from VRAM">🧹 UNLOAD</button>
       <button class="btn btn-sm" id="btn-refresh" title="Ping LM Studio & reload models">⟳ REFRESH</button>
       <button class="btn btn-sm active" id="btn-crt" title="Toggle CRT scanline effect">CRT FX</button>
       <button class="btn btn-sm" id="btn-guide" title="Show/hide LM Studio setup guide">? GUIDE</button>
@@ -100,6 +102,16 @@
       <div class="setup-actions">
         <button class="btn btn-play" id="btn-restore-session">📂 RESTORE LAST SESSION</button>
         <button class="btn btn-sm" id="btn-dismiss-restore">DISMISS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRELOAD VRAM BANNER -->
+  <section class="preload-banner hidden" id="preload-banner">
+    <div class="setup-content">
+      <div class="setup-text" id="preload-text">🚀 Preloading squad...</div>
+      <div class="setup-actions">
+        <button class="btn btn-sm" id="btn-dismiss-preload">DISMISS</button>
       </div>
     </div>
   </section>

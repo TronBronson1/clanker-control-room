@@ -119,6 +119,11 @@
     demoBadge: $("demo-badge"),
     lmPort: $("lm-port"),
     btnRefresh: $("btn-refresh"),
+    btnPreloadSquad: $("btn-preload-squad"),
+    btnUnloadAll: $("btn-unload-all"),
+    preloadBanner: $("preload-banner"),
+    preloadText: $("preload-text"),
+    btnDismissPreload: $("btn-dismiss-preload"),
     btnCrt: $("btn-crt"),
     btnGuide: $("btn-guide"),
     setupBanner: $("setup-banner"),
@@ -1172,6 +1177,82 @@
     }
   };
 
+  function showPreloadBanner(kind, text) {
+    el.preloadBanner.classList.remove("hidden", "ok", "err");
+    if (kind === "ok") el.preloadBanner.classList.add("ok");
+    if (kind === "err") el.preloadBanner.classList.add("err");
+    el.preloadText.textContent = text;
+  }
+
+  function getActiveStageSelectedModels() {
+    const stageIds = [
+      "main-stage", "jeopardy-stage", "swarm-stage", "qalab-stage",
+      "mafia-stage", "court-stage", "writers-stage", "balance-stage",
+      "pong-stage", "studio-stage", "novelty-stage", "hype-stage", "shrink-stage"
+    ];
+    const activeEl = stageIds.map((id) => $(id)).find((node) => node && !node.classList.contains("hidden"));
+    if (!activeEl) return [];
+    const validSet = new Set(state.models || []);
+    const picked = [];
+    activeEl.querySelectorAll("select").forEach((sel) => {
+      if (sel.value && validSet.has(sel.value) && !picked.includes(sel.value)) {
+        picked.push(sel.value);
+      }
+    });
+    return picked;
+  }
+
+  async function preloadActiveSquad() {
+    if (state.demoMode || !state.lmOnline) {
+      showPreloadBanner("err", "⚠️ Start LM Studio Local Server first (or click ⟳ REFRESH) before preloading models into VRAM.");
+      return;
+    }
+    const models = getActiveStageSelectedModels();
+    if (models.length === 0) {
+      showPreloadBanner("err", "ℹ️ Open any mode (like Swarm, Mafia, Hype Chat, or Shrink Room) and select models first, then click 🚀 PRELOAD SQUAD!");
+      return;
+    }
+
+    el.btnPreloadSquad.disabled = true;
+    showPreloadBanner("", `⏳ Loading ${models.length} model(s) into VRAM (${models.join(", ")})...`);
+    try {
+      const res = await fetch("/api/preload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ models, contextLength: 8192, parallel: 4, unloadOthers: false })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        const totalHot = (data.loaded?.length || 0) + (data.alreadyLoaded?.length || 0);
+        showPreloadBanner("ok", `✅ ${totalHot} model(s) HOT IN VRAM! (${data.loaded?.length || 0} newly loaded, ${data.alreadyLoaded?.length || 0} already loaded)`);
+        await pingLmStudio();
+      } else {
+        const prefix = data.oom ? "💥 NOT ENOUGH VRAM/RAM" : "⚠️ LOAD FAILED";
+        showPreloadBanner("err", `${prefix} on "${data.failedModel}": ${data.error} — Try clicking 🧹 UNLOAD or using smaller 1B–4B models.`);
+        await pingLmStudio();
+      }
+    } catch (err) {
+      showPreloadBanner("err", `⚠️ Preload error: ${String(err)}`);
+    } finally {
+      el.btnPreloadSquad.disabled = false;
+    }
+  }
+
+  async function unloadAllModels() {
+    el.btnUnloadAll.disabled = true;
+    showPreloadBanner("", "🧹 Unloading all models from VRAM...");
+    try {
+      const res = await fetch("/api/unload", { method: "POST" });
+      const data = await res.json();
+      showPreloadBanner(data.ok ? "ok" : "err", data.ok ? "✅ All models unloaded from VRAM." : `⚠️ ${data.message}`);
+      await pingLmStudio();
+    } catch (err) {
+      showPreloadBanner("err", `⚠️ Unload error: ${String(err)}`);
+    } finally {
+      el.btnUnloadAll.disabled = false;
+    }
+  }
+
   function bindEvents() {
     el.btnModeHub.addEventListener("click", () => setMode("hub"));
     el.quickModeSelect.addEventListener("change", () => setMode(el.quickModeSelect.value));
@@ -1198,6 +1279,9 @@
     });
 
     el.btnRefresh.addEventListener("click", pingLmStudio);
+    el.btnPreloadSquad.addEventListener("click", preloadActiveSquad);
+    el.btnUnloadAll.addEventListener("click", unloadAllModels);
+    el.btnDismissPreload.addEventListener("click", () => el.preloadBanner.classList.add("hidden"));
     el.lmPort.addEventListener("change", pingLmStudio);
 
     el.btnCrt.addEventListener("click", () => {

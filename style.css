@@ -397,6 +397,22 @@ body.work-mode.crt-enabled::after {
   padding: 9px 18px;
 }
 
+.preload-banner {
+  background: linear-gradient(90deg, rgba(56, 242, 255, 0.14), rgba(167, 139, 250, 0.12));
+  border-bottom: 1px solid rgba(56, 242, 255, 0.45);
+  padding: 9px 18px;
+}
+
+.preload-banner.ok {
+  background: linear-gradient(90deg, rgba(61, 255, 155, 0.18), rgba(56, 242, 255, 0.1));
+  border-bottom-color: rgba(61, 255, 155, 0.55);
+}
+
+.preload-banner.err {
+  background: linear-gradient(90deg, rgba(255, 77, 109, 0.22), rgba(255, 174, 56, 0.15));
+  border-bottom-color: rgba(255, 77, 109, 0.65);
+}
+
 .header-controls {
   display: flex;
   align-items: center;

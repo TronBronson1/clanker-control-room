@@ -9,6 +9,11 @@ $Prefix = "http://localhost:$Port/"
 $RootDir = $PSScriptRoot
 $GameDir = "C:\Games\GeminisGym\Citizens_Arena_2.5D\Citizens Arena 2.5D"
 $GodotExe = "C:\Games\GeminisGym\tools\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe"
+$LmsExe = Join-Path $env:USERPROFILE ".lmstudio\bin\lms.exe"
+if (-not (Test-Path $LmsExe)) {
+    $cmdLms = Get-Command lms -ErrorAction SilentlyContinue
+    if ($cmdLms) { $LmsExe = $cmdLms.Source }
+}
 $SavesDir = Join-Path $RootDir "saves"
 if (-not (Test-Path $SavesDir)) {
     New-Item -ItemType Directory -Path $SavesDir -Force | Out-Null
@@ -56,6 +61,42 @@ function Invoke-GodotCapture {
             exitCode   = $exitCode
             errorCount = $errLines.Count
             outputTail = $tail
+        }
+    }
+    finally {
+        Remove-Item $outFile, $errFile -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Invoke-LmsCapture {
+    param(
+        [string[]]$ArgList,
+        [int]$TimeoutMs = 90000
+    )
+    if ([string]::IsNullOrWhiteSpace($LmsExe) -or -not (Test-Path $LmsExe)) {
+        return @{ ok = $false; exitCode = -1; output = "LM Studio CLI (lms.exe) not found." }
+    }
+    $outFile = [System.IO.Path]::GetTempFileName()
+    $errFile = [System.IO.Path]::GetTempFileName()
+    try {
+        $quotedArgs = ($ArgList | ForEach-Object {
+            if ($_ -match '\s') { '"' + $_ + '"' } else { $_ }
+        }) -join ' '
+        $p = Start-Process -FilePath $LmsExe -ArgumentList $quotedArgs -NoNewWindow -PassThru -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+        $finished = $p.WaitForExit($TimeoutMs)
+        if (-not $finished) {
+            try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch { }
+            return @{ ok = $false; exitCode = -1; output = "Timed out after $($TimeoutMs / 1000)s." }
+        }
+        $p.WaitForExit()
+        $exitCode = if ($null -ne $p.ExitCode) { [int]$p.ExitCode } else { 0 }
+        $stdout = if (Test-Path $outFile) { [System.IO.File]::ReadAllText($outFile, [System.Text.Encoding]::UTF8) } else { "" }
+        $stderr = if (Test-Path $errFile) { [System.IO.File]::ReadAllText($errFile, [System.Text.Encoding]::UTF8) } else { "" }
+        $combined = ($stdout + "`n" + $stderr).Trim()
+        return @{
+            ok       = ($exitCode -eq 0)
+            exitCode = $exitCode
+            output   = $combined
         }
     }
     finally {
@@ -367,6 +408,110 @@ try {
                 else {
                     $statusCode = 400
                     Send-JsonObject -Response $response -StatusCode 400 -Data @{ ok = $false; error = "Unknown tool: $toolName" }
+                }
+            }
+            elseif ($method -eq "POST" -and $path -eq "/api/preload") {
+                $reader = New-Object System.IO.StreamReader($request.InputStream, [System.Text.Encoding]::UTF8)
+                $reqBody = $reader.ReadToEnd()
+                $reader.Close()
+                $reqObj = $reqBody | ConvertFrom-Json
+
+                $rawModels = @()
+                if ($null -ne $reqObj.models) {
+                    $rawModels = @($reqObj.models | ForEach-Object { [string]$_ } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+                }
+
+                foreach ($m in $rawModels) {
+                    if ($m -notmatch '^[a-zA-Z0-9._:/-]+$') {
+                        $statusCode = 400
+                        Send-JsonObject -Response $response -StatusCode 400 -Data @{ ok = $false; error = "Invalid model id: $m" }
+                        $rawModels = $null
+                        break
+                    }
+                }
+
+                if ($null -ne $rawModels) {
+                    if ($rawModels.Count -eq 0) {
+                        Send-JsonObject -Response $response -StatusCode 200 -Data @{ ok = $true; loaded = @(); alreadyLoaded = @(); error = "" }
+                    }
+                    else {
+                        $ctxLen = 8192
+                        if ($null -ne $reqObj.contextLength) {
+                            $pCtx = 8192
+                            if ([int]::TryParse([string]$reqObj.contextLength, [ref]$pCtx) -and $pCtx -ge 512 -and $pCtx -le 131072) {
+                                $ctxLen = $pCtx
+                            }
+                        }
+                        $par = 4
+                        if ($null -ne $reqObj.parallel) {
+                            $pPar = 4
+                            if ([int]::TryParse([string]$reqObj.parallel, [ref]$pPar) -and $pPar -ge 1 -and $pPar -le 16) {
+                                $par = $pPar
+                            }
+                        }
+
+                        if ($reqObj.unloadOthers -eq $true) {
+                            [void](Invoke-LmsCapture -ArgList @("unload", "--all") -TimeoutMs 20000)
+                        }
+
+                        $loadedSet = @()
+                        $psRes = Invoke-LmsCapture -ArgList @("ps", "--json") -TimeoutMs 15000
+                        if ($psRes.Ok -and -not [string]::IsNullOrWhiteSpace($psRes.output)) {
+                            try {
+                                $psItems = $psRes.output | ConvertFrom-Json
+                                foreach ($item in @($psItems)) {
+                                    if ($item.identifier) { $loadedSet += [string]$item.identifier }
+                                    if ($item.modelKey) { $loadedSet += [string]$item.modelKey }
+                                    if ($item.id) { $loadedSet += [string]$item.id }
+                                }
+                            }
+                            catch { }
+                        }
+
+                        $already = @()
+                        $newlyLoaded = @()
+                        $failedModel = ""
+                        $errMsg = ""
+                        $isOom = $false
+
+                        foreach ($m in $rawModels) {
+                            if ($loadedSet -contains $m) {
+                                $already += $m
+                                continue
+                            }
+                            $loadRes = Invoke-LmsCapture -ArgList @("load", $m, "-y", "-c", "$ctxLen", "--parallel", "$par") -TimeoutMs 90000
+                            $oomHit = ($loadRes.output -match 'out of memory|insufficient|VRAM|CUDA|not enough|failed to load|memory')
+                            if (-not $loadRes.Ok -or $oomHit) {
+                                $failedModel = $m
+                                $isOom = $oomHit
+                                $errMsg = if (-not [string]::IsNullOrWhiteSpace($loadRes.output)) {
+                                    $lines = @($loadRes.output -split "`r?`n" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+                                    $take = [Math]::Min($lines.Count, 4)
+                                    ($lines[($lines.Count - $take)..($lines.Count - 1)] -join " | ")
+                                } else {
+                                    "lms load exited with code $($loadRes.exitCode)"
+                                }
+                                break
+                            }
+                            $newlyLoaded += $m
+                        }
+
+                        Send-JsonObject -Response $response -StatusCode 200 -Data @{
+                            ok            = ([string]::IsNullOrEmpty($failedModel))
+                            oom           = $isOom
+                            failedModel   = $failedModel
+                            loaded        = @($newlyLoaded)
+                            alreadyLoaded = @($already)
+                            error         = $errMsg
+                        }
+                    }
+                }
+            }
+            elseif ($method -eq "POST" -and $path -eq "/api/unload") {
+                $uRes = Invoke-LmsCapture -ArgList @("unload", "--all") -TimeoutMs 25000
+                Send-JsonObject -Response $response -StatusCode 200 -Data @{
+                    ok      = $uRes.Ok
+                    message = if ($uRes.Ok) { "Unloaded all models from VRAM." } else { $uRes.output }
                 }
             }
             elseif ($method -eq "GET" -and $path -eq "/api/autosave") {
