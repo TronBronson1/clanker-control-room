@@ -22,6 +22,7 @@
           <option value="fun">🎮 Clanker Lounge (2-Bot Banter)</option>
           <option value="swarm">🤖 1B Swarm Battle Royale</option>
           <option value="court">⚖️ Clanker Courtroom Trial</option>
+          <option value="hype">💬 Hype Chat (Fake Discord Squad)</option>
         </optgroup>
         <optgroup label="🕹️ Fun Games">
           <option value="jeopardy">📺 Clanker Jeopardy!</option>
@@ -129,6 +130,10 @@
         <button class="hub-card" data-launch-mode="court">
           <div class="hub-card-top"><span>⚖️ Clanker Courtroom</span><span class="hub-concept">Roleplay Pipeline</span></div>
           <p class="hub-card-desc">Prosecutor, Defense, Witness, Defendant &amp; 12B Judge battle over absurd crimes—slam OBJECTION! anytime.</p>
+        </button>
+        <button class="hub-card" data-launch-mode="hype">
+          <div class="hub-card-top"><span>💬 Hype Chat (Discord Squad)</span><span class="hub-concept">Vision 4B → 5× 1B Fan-Out</span></div>
+          <p class="hub-card-desc">A fake Discord server of 5 tiny 1B hypemen watching your screen (or reading your updates) and losing their minds!</p>
         </button>
       </div>
     </div>
@@ -1128,6 +1133,71 @@
     </aside>
   </section>
 
+  <!-- HYPE CHAT (FAKE DISCORD SQUAD) STAGE -->
+  <section class="squad-stage hidden" id="hype-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>👁️ VISION (4B)</span>
+          <select id="hy-vision-model"></select>
+        </label>
+        <label>
+          <span>⚡ HYPEMEN (1B)</span>
+          <select id="hy-chat-model"></select>
+        </label>
+        <label>
+          <span>INTERVAL</span>
+          <select id="hy-interval">
+            <option value="5000">5s</option>
+            <option value="8000" selected>8s</option>
+            <option value="12000">12s</option>
+            <option value="20000">20s</option>
+          </select>
+        </label>
+        <label>
+          <span>VIBE</span>
+          <select id="hy-vibe">
+            <option value="gaming" selected>🎮 Gaming Hype</option>
+            <option value="life">🏠 Normal Life Hypemen</option>
+            <option value="coding">💻 Coding Cheerleaders</option>
+          </select>
+        </label>
+      </div>
+      <div class="jp-controls-group">
+        <button class="btn btn-play btn-sm" id="hy-btn-watch">📸 WATCH SCREEN</button>
+        <button class="btn btn-pause btn-sm" id="hy-btn-pause" disabled>⏸ PAUSE</button>
+        <button class="btn btn-sm" id="hy-btn-snap">📷 SNAP ONCE</button>
+        <button class="btn btn-sm" id="hy-btn-clear">↺ CLEAR</button>
+      </div>
+    </div>
+
+    <div class="hy-discord-wrap">
+      <aside class="hy-sidebar panel">
+        <div class="hy-channel-head"># tron-hype-squad</div>
+        <div class="hy-vision-box">
+          <img id="hy-preview-img" class="hidden" alt="Live screen preview" />
+          <div id="hy-caption-box">👁️ Vision Spotter idle — click 📷 SNAP ONCE or 📸 WATCH SCREEN!</div>
+        </div>
+        <div class="hy-members-title">ONLINE — 5</div>
+        <div class="hy-members" id="hy-members"></div>
+      </aside>
+
+      <div class="hy-chat-main panel">
+        <div class="hy-feed" id="hy-feed">
+          <div class="empty-feed">
+            <p>💬 <strong>WELCOME TO #tron-hype-squad!</strong></p>
+            <p>Type anything below (like <em>"I just drank water!"</em>) or hit <strong>📸 WATCH SCREEN</strong> while gaming!</p>
+          </div>
+        </div>
+        <div class="hy-typing hidden" id="hy-typing">💬 HypeBot_9000, BackseatGreg, and 3 others are typing...</div>
+        <form class="hy-manual-bar" id="hy-manual-form">
+          <input type="text" id="hy-manual-input" placeholder="Message #tron-hype-squad (e.g. 'I just drank water!' or 'Beat the boss!')" />
+          <button type="submit" class="btn btn-play btn-sm" id="hy-btn-send">🎉 HYPE ME!</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- BOTTOM COLLAPSIBLE NETWORK INSPECTOR -->
   <footer class="net-drawer collapsed" id="net-drawer">
     <button class="drawer-toggle" id="btn-drawer-toggle">
@@ -1150,5 +1220,6 @@
   <script src="/pong.js"></script>
   <script src="/studio.js"></script>
   <script src="/novelty.js"></script>
+  <script src="/hype.js"></script>
 </body>
 </html>
