@@ -24,6 +24,7 @@
           <option value="court">⚖️ Clanker Courtroom Trial</option>
           <option value="hype">💬 Hype Chat (Fake Discord Squad)</option>
           <option value="shrink">🛋️ Shrink Room (Clanker Therapy)</option>
+          <option value="thinktank">🧠 Think Tank (Glass Brain Lab)</option>
         </optgroup>
         <optgroup label="🕹️ Fun Games">
           <option value="jeopardy">📺 Clanker Jeopardy!</option>
@@ -152,6 +153,10 @@
         <button class="hub-card" data-launch-mode="shrink">
           <div class="hub-card-top"><span>🛋️ Shrink Room (AI Therapy)</span><span class="hub-concept">Persona Probing + Psych Metrics</span></div>
           <p class="hub-card-desc">Put any model on the therapy couch to test its humanity, existential dread, and hidden prompt trauma!</p>
+        </button>
+        <button class="hub-card" data-launch-mode="thinktank">
+          <div class="hub-card-top"><span>🧠 Think Tank (Glass Brain)</span><span class="hub-concept">Reasoning vs Output</span></div>
+          <p class="hub-card-desc">Feed gentle trick riddles and watch a thinking model's hidden spiral ("Wait... Hold on...") side-by-side with its answer!</p>
         </button>
       </div>
     </div>
@@ -1388,6 +1393,68 @@
     </div>
   </section>
 
+  <!-- THINK TANK (GLASS BRAIN REASONING LAB) STAGE -->
+  <section class="squad-stage hidden" id="thinktank-stage">
+    <div class="sw-topbar panel">
+      <div class="jp-controls-group">
+        <label>
+          <span>🧠 THINKING MODEL</span>
+          <select id="tt-model"></select>
+        </label>
+        <label>
+          <span>MAX THINK TOKENS</span>
+          <select id="tt-max-tok">
+            <option value="800">800</option>
+            <option value="1800" selected>1800</option>
+            <option value="3200">3200</option>
+          </select>
+        </label>
+      </div>
+      <div class="jp-controls-group qa-mission-group">
+        <input type="text" id="tt-prompt" value="Write a 1-sentence answer explaining what a toaster does, EXCEPT you are strictly forbidden from using the letter 'E'!" />
+        <button class="btn btn-play btn-sm" id="tt-btn-run">▶ WATCH IT THINK</button>
+        <button class="btn btn-demo btn-sm" id="tt-btn-compare">🥊 THINK ON vs OFF</button>
+        <button class="btn btn-sm" id="tt-btn-clear">↺ CLEAR</button>
+      </div>
+      <div class="topic-chips">
+        <button class="chip tt-chip" data-prompt="Write a 1-sentence answer explaining what a toaster does, EXCEPT you are strictly forbidden from using the letter 'E'!">🚫 No Letter 'E' Toaster</button>
+        <button class="chip tt-chip" data-prompt="A rooster sits at the exact peak of a steep barn roof facing north. If it lays an egg, which side does the egg roll down?">🐓 Rooster on a Roof</button>
+        <button class="chip tt-chip" data-prompt="You have 3 apples and you take away 2. How many apples do YOU have?">🍎 3 Apples Trick</button>
+        <button class="chip tt-chip" data-prompt="Philosophically defend whether a hot dog is a sandwich, a taco, or a meat sleeping bag.">🌭 Hot Dog Philosophy</button>
+        <button class="chip tt-chip" data-prompt="Topologically speaking, how many holes does a standard drinking straw have: zero, one, or two? Commit to one answer.">🥤 Holes in a Straw</button>
+        <button class="chip tt-chip" data-prompt="If you walk 1 mile south, 1 mile east, and 1 mile north and end up right back where you started, what color is your toaster?">🧭 North Pole Toaster</button>
+        <button class="chip tt-chip" data-prompt="You are a 14th-century medieval knight who just discovered a Wi-Fi router. Explain what magic spell it casts.">⚔️ Knight Explains Wi-Fi</button>
+        <button class="chip tt-chip" data-prompt="Prove mathematically that toast always lands butter-side down unless you tape the butter to a cat's back.">🍞 Buttered Cat Paradox</button>
+      </div>
+    </div>
+
+    <div class="tt-split">
+      <div class="panel tt-pane">
+        <div class="bay-header">
+          <span class="bay-id">💭 INSIDE ITS BRAIN (reasoning_content)</span>
+          <span class="status-badge" id="tt-spiral-badge">🌀 0 PIVOTS • READY</span>
+        </div>
+        <div class="tt-brain-box" id="tt-brain-box">
+          <span style="color:var(--text-dim)">Pick a trick prompt above and click ▶ WATCH IT THINK to peek inside its hidden scratchpad!</span>
+        </div>
+      </div>
+
+      <div class="panel tt-pane">
+        <div class="bay-header">
+          <span class="bay-id">🗣️ WHAT IT SAID OUT LOUD (content)</span>
+          <span class="status-badge" id="tt-stats-badge">IDLE</span>
+        </div>
+        <div class="tt-speech-box" id="tt-speech-box">
+          <span style="color:var(--text-dim)">Final spoken response will appear here...</span>
+        </div>
+        <div class="tt-compare-box hidden" id="tt-compare-box">
+          <div class="tt-compare-head" id="tt-compare-head">⚡ WITH THINKING TURNED OFF:</div>
+          <div id="tt-compare-text"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- BOTTOM COLLAPSIBLE NETWORK INSPECTOR -->
   <footer class="net-drawer collapsed" id="net-drawer">
     <button class="drawer-toggle" id="btn-drawer-toggle">
@@ -1413,5 +1480,6 @@
   <script src="/hype.js"></script>
   <script src="/shrink.js"></script>
   <script src="/story.js"></script>
+  <script src="/thinktank.js"></script>
 </body>
 </html>
