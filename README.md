@@ -22,3 +22,9 @@ A zero-dependency local AI Arcade & Game Dev Lab for **LM Studio** (`http://loca
   - **QA Lab Playtester**: Tool-using Clanker running Godot headless tests, smoke runs, and reading `data/*.json`.
   - **Balance & Synergy Auditor**: Exact JS DPS math pre-pass + 4x 4B auditors + 12B Lead Balance Designer.
   - **Parallel Writers' Room**: 4x 4B specialists pitching in parallel + 12B Director synthesis.
+
+## Game tools (optional)
+The QA Lab and Balance Auditor use a separate Godot game, Citizens Arena 2.5D, which is not included here. Everything else works without it. By default the server looks for the game and Godot in folders next to this one. To use other locations, set these environment variables before launching:
+
+- `CLANKER_GAME_DIR`: the folder that contains the game's `project.godot`
+- `CLANKER_GODOT_EXE`: the full path to the Godot console `.exe`

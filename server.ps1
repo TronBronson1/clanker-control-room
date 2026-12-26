@@ -7,8 +7,11 @@ $ErrorActionPreference = "Stop"
 
 $Prefix = "http://localhost:$Port/"
 $RootDir = $PSScriptRoot
-$GameDir = "C:\Games\GeminisGym\Citizens_Arena_2.5D\Citizens Arena 2.5D"
-$GodotExe = "C:\Games\GeminisGym\tools\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe"
+# The game tools expect the game and Godot in folders next to this one.
+# To use other locations, set CLANKER_GAME_DIR and CLANKER_GODOT_EXE.
+$GymDir = Split-Path $RootDir -Parent
+$GameDir = if ($env:CLANKER_GAME_DIR) { $env:CLANKER_GAME_DIR } else { Join-Path $GymDir "Citizens_Arena_2.5D\Citizens Arena 2.5D" }
+$GodotExe = if ($env:CLANKER_GODOT_EXE) { $env:CLANKER_GODOT_EXE } else { Join-Path $GymDir "tools\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe" }
 $LmsExe = Join-Path $env:USERPROFILE ".lmstudio\bin\lms.exe"
 if (-not (Test-Path $LmsExe)) {
     $cmdLms = Get-Command lms -ErrorAction SilentlyContinue
