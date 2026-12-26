@@ -1,5 +1,7 @@
 # Clanker Control Room
 
+A fun playground for testing small local models on your PC.
+
 A zero-dependency local AI Arcade & Game Dev Lab for **LM Studio** (`http://localhost:8765` -> `http://localhost:1234`), powered by a built-in Windows PowerShell HTTP server + pure HTML/CSS/JS.
 
 ## Quick Start
@@ -28,3 +30,6 @@ The QA Lab and Balance Auditor use a separate Godot game, Citizens Arena 2.5D, w
 
 - `CLANKER_GAME_DIR`: the folder that contains the game's `project.godot`
 - `CLANKER_GODOT_EXE`: the full path to the Godot console `.exe`
+
+## License
+[MIT](LICENSE)
